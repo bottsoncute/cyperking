@@ -1,0 +1,3426 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bot-Hosting (bot-hosting.net) — Control Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #06060b;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.22), transparent 55%),
+        radial-gradient(circle at 80% 100%, rgba(99, 102, 241, 0.16), transparent 50%);
+      color: #f3f4f6;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 12px 8px;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .panel-card {
+      background: linear-gradient(180deg, #131324 0%, #0f0f1e 100%);
+      border: 1px solid #252542;
+      box-shadow: 0 8px 24px rgba(3, 3, 12, 0.55), inset 0 1px 0 rgba(167, 139, 250, 0.07);
+    }
+
+    .btn-primary-violet {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.36);
+      transition: all 0.16s ease;
+    }
+
+    .btn-primary-violet:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.48);
+    }
+
+    .btn-primary-violet:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-primary-violet:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-grad-mint {
+      background: linear-gradient(90deg, #7c3aed 0%, #3b82f6 52%, #10b981 100%);
+      box-shadow: 0 4px 18px rgba(59, 130, 246, 0.35);
+      transition: all 0.16s ease;
+    }
+
+    .btn-grad-mint:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-emerald-glow {
+      background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.48);
+      color: #032116;
+      transition: all 0.16s ease;
+    }
+
+    .btn-emerald-glow:hover {
+      filter: brightness(1.06);
+    }
+
+    .banner-server-hero {
+      background: linear-gradient(135deg, #181433 0%, #2b1a5e 55%, #431c87 100%);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      box-shadow: 0 10px 28px rgba(67, 28, 135, 0.35);
+    }
+
+    /* Custom thin scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0b14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2f2f54;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6366f1;
+    }
+
+    @keyframes pulseFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .coin-float {
+      animation: pulseFloat 2.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =================================================================
+       KHUNG ỨNG DỤNG CHÍNH CHUẨN 400PX (MOBILE-FIRST CONTROL PANEL)
+       ================================================================= -->
+  <div id="appShell" class="relative w-full max-w-[400px] min-h-[800px] bg-[#0b0b14] border border-[#252542] rounded-[24px] shadow-[0_24px_70px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col">
+
+    <!-- ===============================================================
+         SIDEBAR DRAWER (MENU 3 GẠCH - KHÔNG CÓ TRANG CHỦ)
+         =============================================================== -->
+    <div id="drawerBackdrop" onclick="toggleDrawer(false)" class="hidden absolute inset-0 z-40 bg-black/70 backdrop-blur-[2px] transition-opacity"></div>
+
+    <aside id="sideDrawer" class="absolute top-0 left-0 bottom-0 z-50 w-[254px] bg-[#10101f] border-r border-[#252542] transform -translate-x-full transition-transform duration-200 ease-out flex flex-col justify-between p-4">
+      <div>
+        <!-- Brand Header inside Drawer -->
+        <div class="flex items-center justify-between pb-3.5 mb-3 border-b border-[#22223d]">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#6366f1] to-[#8b5cf6] flex items-center justify-center shadow-lg shadow-indigo-600/30">
+              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                <line x1="9" y1="14" x2="15" y2="14"/>
+                <line x1="9" y1="17" x2="13" y2="17"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-sm font-extrabold text-white tracking-tight">Bot-Hosting</div>
+              <div class="text-[10.5px] text-[#8b5cf6] font-medium">bot-hosting.net</div>
+            </div>
+          </div>
+          <button type="button" onclick="toggleDrawer(false)" class="w-7 h-7 rounded-lg bg-[#191930] text-[#a5b4fc] hover:text-white flex items-center justify-center text-xs cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <!-- Navigation Menu (Mặc định Máy chủ của tôi) -->
+        <nav class="space-y-1">
+          <button type="button" onclick="navigateTo('servers')" data-nav="servers" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] shadow-md shadow-indigo-700/25 cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>
+            </svg>
+            <span>Máy chủ của tôi</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('coins')" data-nav="coins" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-[#a5a5c7] hover:text-white hover:bg-[#191930] transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0 text-[#f59e0b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/>
+            </svg>
+            <span>Nhận xu</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('plans')" data-nav="plans" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-[#a5a5c7] hover:text-white hover:bg-[#191930] transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0 text-[#8b5cf6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>
+            </svg>
+            <span>Nâng cấp gói</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('history')" data-nav="history" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-[#a5a5c7] hover:text-white hover:bg-[#191930] transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0 text-[#6366f1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span>Lịch sử giao dịch</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('support')" data-nav="support" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-[#a5a5c7] hover:text-white hover:bg-[#191930] transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0 text-[#8b5cf6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+            </svg>
+            <span>Hỗ trợ</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('settings')" data-nav="settings" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-[#a5a5c7] hover:text-white hover:bg-[#191930] transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0 text-[#8b5cf6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span>Cài đặt tài khoản</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Card inside Drawer: Tham gia Discord -->
+      <div class="space-y-3">
+        <div class="rounded-2xl p-3.5 text-center bg-gradient-to-b from-[#1e1b3a] to-[#131324] border border-[#322e5e]">
+          <div class="w-9 h-9 mx-auto mb-1.5 rounded-full bg-[#5865F2] flex items-center justify-center text-white shadow-md shadow-[#5865F2]/35">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+            </svg>
+          </div>
+          <div class="text-xs font-bold text-white">Tham gia Discord</div>
+          <p class="text-[10.5px] text-[#a5a5c7] mt-0.5 leading-snug">
+            Để nhận hỗ trợ nhanh nhất!
+          </p>
+          <button type="button" onclick="joinDiscordCommunity()" class="btn-primary-violet w-full mt-2.5 py-2 px-3 rounded-xl text-[11px] font-bold text-white cursor-pointer">
+            Tham gia ngay →
+          </button>
+        </div>
+
+        <div class="text-[10px] text-[#6d6d91] text-center leading-tight">
+          © 2025 Bot-Hosting. All rights reserved.
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===============================================================
+         GLOBAL TOP HEADER (HAMBURGER + BOT-HOSTING LOGO + BELL + DISCORD)
+         =============================================================== -->
+    <header class="sticky top-0 z-30 bg-[#0b0b14]/95 backdrop-blur-md border-b border-[#20203a] px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Left: Hamburger + Bot-Hosting Brand -->
+      <div class="flex items-center gap-2 min-w-0">
+        <button
+          type="button"
+          onclick="toggleDrawer(true)"
+          aria-label="Mở menu điều hướng"
+          class="w-8 h-8 rounded-xl bg-[#131324] hover:bg-[#1c1c36] border border-[#28284a] flex items-center justify-center text-[#c4b5fd] shrink-0 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+
+        <button type="button" onclick="navigateTo('servers')" class="flex items-center gap-2 text-left min-w-0 cursor-pointer">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#6366f1] to-[#8b5cf6] flex items-center justify-center shrink-0 shadow shadow-indigo-600/35">
+            <svg class="w-4.5 h-4.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+              <line x1="9" y1="14" x2="15" y2="14"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-white leading-none truncate">Bot-Hosting</div>
+            <div class="text-[10px] text-[#8b5cf6] leading-tight truncate mt-0.5">bot-hosting.net</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Right: Notification Bell + Discord User Pill -->
+      <div class="flex items-center gap-2 shrink-0 relative">
+        <button
+          type="button"
+          onclick="showNotifInfo()"
+          class="relative w-8 h-8 rounded-xl bg-[#131324] hover:bg-[#1c1c36] border border-[#28284a] flex items-center justify-center text-[#c7d2fe] transition cursor-pointer"
+          title="Thông báo"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+          </svg>
+          <span id="notifBadge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#ef4444] text-[10px] font-bold text-white flex items-center justify-center shadow">
+            2
+          </span>
+        </button>
+
+        <button
+          id="discordPillBtn"
+          type="button"
+          onclick="toggleDiscordDropdown(event)"
+          class="flex items-center gap-1.5 bg-[#131324] hover:bg-[#1c1c36] border border-[#2d2d52] pl-1.5 pr-2.5 py-1 rounded-full transition cursor-pointer"
+          title="Tài khoản Discord"
+        >
+          <span class="w-6 h-6 rounded-full bg-[#5865F2] flex items-center justify-center text-white shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+            </svg>
+          </span>
+          <span id="discordPillName" class="text-[11.5px] font-semibold text-white max-w-[82px] truncate">VuTruongSon</span>
+          <svg class="w-3 h-3 text-[#8b5cf6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+
+        <!-- Discord User Dropdown Menu -->
+        <div id="discordDropdown" onclick="event.stopPropagation()" class="hidden absolute right-0 top-10 z-50 w-48 bg-[#16162b] border border-[#32325e] rounded-xl shadow-2xl py-1.5 text-xs">
+          <div class="px-3 py-1.5 border-b border-[#252545]">
+            <div id="dropdownUserLabel" class="font-bold text-white truncate">VuTruongSon</div>
+            <div class="text-[10.5px] text-[#f59e0b] font-semibold">🪙 Số dư: <span id="dropdownCoinLabel">10</span> xu</div>
+          </div>
+          <button type="button" onclick="navigateTo('coins'); closeDiscordDropdown();" class="w-full px-3 py-2 text-left text-[#d1d5db] hover:bg-[#222242] flex items-center gap-2 cursor-pointer">
+            <span>🪙</span><span>Nhận xu mỗi ngày</span>
+          </button>
+          <button type="button" onclick="navigateTo('settings'); closeDiscordDropdown();" class="w-full px-3 py-2 text-left text-[#d1d5db] hover:bg-[#222242] flex items-center gap-2 cursor-pointer">
+            <span>⚙️</span><span>Cài đặt tài khoản</span>
+          </button>
+          <div class="my-1 border-t border-[#252545]"></div>
+          <button id="dropdownAuthBtn" type="button" onclick="toggleDiscordAuth(); closeDiscordDropdown();" class="w-full px-3 py-2 text-left text-[#ef4444] hover:bg-red-500/15 font-semibold flex items-center gap-2 cursor-pointer">
+            <span>🚪</span><span>Đăng xuất Discord</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===============================================================
+         VÙNG NỘI DUNG CUỘN CHÍNH
+         =============================================================== -->
+    <main id="mainScrollArea" class="flex-1 overflow-y-auto p-3.5 space-y-3.5 flex flex-col justify-between" onclick="closeAllPopovers()" onscroll="closeFilePopover()">
+      <div class="space-y-3.5">
+
+        <!-- ===========================================================
+             VIEW 0: MÀN HÌNH ĐĂNG NHẬP DISCORD (+10 XU)
+             =========================================================== -->
+        <div id="view-login" class="hidden space-y-3.5 pt-4">
+          <div class="panel-card rounded-2xl p-5 text-center space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-[#5865F2]/20 border border-[#5865F2]/40 flex items-center justify-center text-[#5865F2] shadow-lg shadow-[#5865F2]/25">
+              <svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+              </svg>
+            </div>
+
+            <div class="space-y-1.5">
+              <h1 class="text-base font-extrabold text-white">Đăng nhập Bot-Hosting</h1>
+              <p class="text-xs text-[#a5a5c7] leading-relaxed">
+                Đăng nhập tài khoản Discord để nhận ngay <strong class="text-[#f59e0b]">+10 xu</strong> và quản lý máy chủ Node.js, Python, PHP, HTML.
+              </p>
+            </div>
+
+            <div class="bg-[#0b0b14] border border-[#252542] rounded-xl p-2.5 flex items-center justify-between text-[11px]">
+              <span class="text-[#8e8eb2]">Thưởng đăng nhập lần đầu:</span>
+              <span class="font-extrabold text-[#f59e0b]">🪙 +10 xu</span>
+            </div>
+
+            <button
+              type="button"
+              onclick="loginWithDiscord()"
+              class="w-full py-3 px-4 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-lg shadow-[#5865F2]/35 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+              </svg>
+              <span>Đăng nhập với Discord (+10 xu)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===========================================================
+             VIEW 1: MÁY CHỦ CỦA TÔI & WORKSPACE (MẶC ĐỊNH KHI LOGIN VÀO)
+             =========================================================== -->
+        <div id="view-servers" class="space-y-3.5">
+
+          <!-- 1A. DANH SÁCH MÁY CHỦ CỦA TÔI (MATCHING IMG_0977) -->
+          <div id="serverListOverview" class="space-y-3">
+            <section class="banner-server-hero rounded-2xl p-3.5 relative overflow-hidden flex items-center gap-3">
+              <!-- Glowing 3D Purple Server Rack Illustration -->
+              <div class="w-16 h-16 shrink-0 rounded-xl bg-[#100d24]/85 border border-[#8b5cf6]/45 flex items-center justify-center shadow-[0_0_24px_rgba(139,92,246,0.48)]">
+                <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+                  <defs>
+                    <linearGradient id="rackBody" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#c4b5fd"/>
+                      <stop offset="50%" stop-color="#8b5cf6"/>
+                      <stop offset="100%" stop-color="#4c1d95"/>
+                    </linearGradient>
+                    <linearGradient id="rackRight" x1="40" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#5b21b6"/>
+                      <stop offset="100%" stop-color="#1e1b4b"/>
+                    </linearGradient>
+                  </defs>
+                  <polygon points="16,12 40,8 40,54 16,58" fill="url(#rackBody)" stroke="#ddd6fe" stroke-width="1.2"/>
+                  <polygon points="40,8 50,13 50,51 40,54" fill="url(#rackRight)" stroke="#8b5cf6" stroke-width="1"/>
+                  <rect x="20" y="16" width="16" height="5" rx="1.2" fill="#0f0c24" opacity="0.88"/>
+                  <circle cx="23" cy="18.5" r="1.1" fill="#38bdf8"/>
+                  <circle cx="26.5" cy="18.5" r="1.1" fill="#a855f7"/>
+                  <rect x="20" y="25" width="16" height="5" rx="1.2" fill="#0f0c24" opacity="0.88"/>
+                  <circle cx="23" cy="27.5" r="1.1" fill="#10b981"/>
+                  <circle cx="26.5" cy="27.5" r="1.1" fill="#a855f7"/>
+                  <rect x="20" y="34" width="16" height="5" rx="1.2" fill="#0f0c24" opacity="0.88"/>
+                  <circle cx="23" cy="36.5" r="1.1" fill="#f59e0b"/>
+                  <circle cx="26.5" cy="36.5" r="1.1" fill="#a855f7"/>
+                  <rect x="20" y="43" width="16" height="5" rx="1.2" fill="#0f0c24" opacity="0.88"/>
+                  <circle cx="23" cy="45.5" r="1.1" fill="#38bdf8"/>
+                </svg>
+              </div>
+
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center justify-between gap-1.5">
+                  <h1 class="text-sm font-extrabold text-white tracking-tight truncate">Máy chủ của tôi</h1>
+                  <span class="inline-flex items-center gap-1 bg-[#131324]/95 border border-[#8b5cf6]/45 px-2 py-0.5 rounded-full text-[10.5px] font-extrabold text-[#f59e0b] shrink-0">
+                    🪙 <span id="statCoinsValue">10</span> xu
+                  </span>
+                </div>
+                <p class="text-[11px] text-[#ddd6fe]/90 leading-snug">
+                  Quản lý tất cả máy chủ hosting của bạn tại đây!
+                </p>
+                <div class="pt-1 flex items-center justify-between gap-2">
+                  <span class="text-[10px] text-[#c4b5fd]">
+                    Gói: <strong id="statCurrentPlan" class="text-white">VIP</strong> • <strong id="statServerCount" class="text-white">3</strong> server
+                  </span>
+                  <button type="button" onclick="openCreateServerModal('New', 5, '20% CPU • 40MB RAM • 1GB SSD')" class="btn-primary-violet px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold text-white shrink-0 cursor-pointer">
+                    + Tạo máy chủ
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Server Cards Container -->
+            <div id="fullServerList" class="space-y-2.5"></div>
+          </div>
+
+          <!-- 1B. SERVER WORKSPACE (MATCHING IMG_0979 -> IMG_0986) -->
+          <div id="serverWorkspaceView" class="hidden space-y-3">
+
+            <!-- Breadcrumb Bar: Projects > my-community > [active-server-name] -->
+            <div class="flex items-center justify-between gap-1.5 text-[11px] bg-[#131324] border border-[#252542] rounded-xl px-2.5 py-2">
+              <div class="flex items-center gap-1 min-w-0 flex-1 overflow-hidden">
+                <button type="button" onclick="closeServerWorkspace()" class="text-[#8b5cf6] hover:text-white font-semibold shrink-0 cursor-pointer">
+                  Projects
+                </button>
+                <span class="text-[#52527a]">›</span>
+                <button type="button" onclick="closeServerWorkspace()" class="text-[#8b5cf6] hover:text-white font-semibold truncate cursor-pointer">
+                  my-community
+                </button>
+                <span class="text-[#52527a]">›</span>
+                <div class="relative min-w-0">
+                  <select
+                    id="workspaceServerSwitcher"
+                    onchange="switchWorkspaceServer(this.value)"
+                    aria-label="Chọn máy chủ"
+                    class="bg-[#1b1b33] border border-[#32325e] rounded-lg pl-2 pr-5 py-0.5 text-[11px] font-bold text-white focus:outline-none focus:border-[#8b5cf6] max-w-[125px] truncate cursor-pointer"
+                  ></select>
+                </div>
+              </div>
+
+              <button type="button" onclick="closeServerWorkspace()" class="text-[10px] font-bold text-[#a5b4fc] hover:text-white px-2 py-0.5 rounded-md bg-[#1c1c36] shrink-0 cursor-pointer">
+                ← Danh sách
+              </button>
+            </div>
+
+            <!-- 4-Tab Pill Bar: Console | Files | Shared | Settings -->
+            <div class="grid grid-cols-4 gap-1 bg-[#131324] border border-[#252542] rounded-2xl p-1">
+              <button type="button" onclick="switchWorkspaceTab('console')" data-ws-tab="console" class="ws-tab-btn py-2 px-1 rounded-xl text-[11.5px] font-bold text-white bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] shadow cursor-pointer">
+                Console
+              </button>
+              <button type="button" onclick="switchWorkspaceTab('files')" data-ws-tab="files" class="ws-tab-btn py-2 px-1 rounded-xl text-[11.5px] font-semibold text-[#a5a5c7] hover:text-white transition cursor-pointer">
+                Files
+              </button>
+              <button type="button" onclick="switchWorkspaceTab('shared')" data-ws-tab="shared" class="ws-tab-btn py-2 px-1 rounded-xl text-[11.5px] font-semibold text-[#a5a5c7] hover:text-white transition cursor-pointer">
+                Shared
+              </button>
+              <button type="button" onclick="switchWorkspaceTab('settings')" data-ws-tab="settings" class="ws-tab-btn py-2 px-1 rounded-xl text-[11.5px] font-semibold text-[#a5a5c7] hover:text-white transition cursor-pointer">
+                Settings
+              </button>
+            </div>
+
+            <!-- =========================================================
+                 TAB 1: CONSOLE (MATCHING IMG_0979)
+                 ========================================================= -->
+            <div id="ws-tab-console" class="space-y-3">
+              <!-- 3-Button Action Row: Start (green), Restart (amber), Stop (red) -->
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="controlActiveServer('start')" class="py-2.5 px-2 rounded-xl bg-[#10b981] hover:bg-[#059669] text-[#032116] text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-lg shadow-[#10b981]/25 transition cursor-pointer">
+                  <span>▶</span><span>Start</span>
+                </button>
+                <button type="button" onclick="controlActiveServer('restart')" class="py-2.5 px-2 rounded-xl bg-[#f59e0b] hover:bg-[#d97706] text-[#1f1202] text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-lg shadow-[#f59e0b]/25 transition cursor-pointer">
+                  <span>↻</span><span>Restart</span>
+                </button>
+                <button type="button" onclick="controlActiveServer('stop')" class="py-2.5 px-2 rounded-xl bg-[#ef4444] hover:bg-[#dc2626] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-lg shadow-[#ef4444]/25 transition cursor-pointer">
+                  <span>■</span><span>Stop</span>
+                </button>
+              </div>
+
+              <!-- Console Terminal Card -->
+              <div class="panel-card rounded-2xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div class="text-xs font-extrabold text-white truncate">
+                    Console Log: <span id="consoleServerTitle" class="text-[#c4b5fd]">community-bot</span>
+                  </div>
+                  <button type="button" onclick="clearActiveConsole()" class="text-[10px] text-[#8e8eb2] hover:text-white cursor-pointer">
+                    Xóa log
+                  </button>
+                </div>
+
+                <div id="runnerConsoleOutput" class="mono text-[10.5px] leading-relaxed bg-[#07070d] border border-[#22223d] rounded-xl p-2.5 h-56 overflow-y-auto space-y-1 text-[#d1d5db]"></div>
+
+                <!-- Console Input + Run Button -->
+                <form onsubmit="runConsoleCommand(event)" class="flex gap-1.5">
+                  <input
+                    id="consoleCommandInput"
+                    type="text"
+                    placeholder="Console Input... (vd: help, status, stats)"
+                    class="mono flex-1 min-w-0 bg-[#0b0b14] border border-[#2a2a4d] rounded-xl px-3 py-2 text-[11px] text-white placeholder-[#68688f] focus:outline-none focus:border-[#8b5cf6]"
+                  />
+                  <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#1f1f3d] hover:bg-[#2c2c54] border border-[#3a3a6b] text-[#e0e7ff] text-xs font-bold shrink-0 transition cursor-pointer">
+                    Run
+                  </button>
+                </form>
+              </div>
+
+              <!-- 2x2 Metrics Grid: Status, CPU, RAM, Uptime -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="panel-card rounded-2xl p-3 flex items-center gap-2.5">
+                  <div id="metricStatusIconBox" class="w-9 h-9 rounded-xl bg-[#10b981]/15 border border-[#10b981]/35 flex items-center justify-center shrink-0">
+                    <span id="metricStatusDot" class="w-2.5 h-2.5 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]"></span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-[10.5px] text-[#8e8eb2]">Status:</div>
+                    <div id="metricStatusText" class="text-xs font-extrabold text-[#10b981]">Online</div>
+                  </div>
+                </div>
+
+                <div class="panel-card rounded-2xl p-3 flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-[#8b5cf6]/15 border border-[#8b5cf6]/35 text-[#a78bfa] flex items-center justify-center shrink-0">
+                    <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-[10.5px] text-[#8e8eb2]">CPU:</div>
+                    <div id="metricCpuText" class="text-xs font-extrabold text-white">0.7%</div>
+                  </div>
+                </div>
+
+                <div class="panel-card rounded-2xl p-3 flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-[#6366f1]/15 border border-[#6366f1]/35 text-[#818cf8] flex items-center justify-center shrink-0">
+                    <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M6 19v-3"/><path d="M10 19v-3"/><path d="M14 19v-3"/><path d="M18 19v-3"/><path d="M8 11V9"/><path d="M16 11V9"/><path d="M12 11V9"/><path d="M2 15h20"/><path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1.1a2 2 0 0 0 0 3.837V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5.1a2 2 0 0 0 0-3.837Z"/>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-[10.5px] text-[#8e8eb2]">RAM:</div>
+                    <div id="metricRamText" class="text-xs font-extrabold text-white truncate">86 MB <span class="text-[10px] font-medium text-[#8e8eb2]">/ 2 GB</span></div>
+                  </div>
+                </div>
+
+                <div class="panel-card rounded-2xl p-3 flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-[#8b5cf6]/15 border border-[#8b5cf6]/35 text-[#a78bfa] flex items-center justify-center shrink-0">
+                    <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-[10.5px] text-[#8e8eb2]">Uptime:</div>
+                    <div id="metricUptimeText" class="text-xs font-extrabold text-white">12d 4h</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- =========================================================
+                 TAB 2: FILES (MATCHING IMG_0980, IMG_0981, IMG_0982, IMG_0983)
+                 ========================================================= -->
+            <div id="ws-tab-files" class="hidden space-y-3">
+
+              <!-- 2A. FILE BROWSER VIEW -->
+              <div id="fileManagerBrowserView" class="panel-card rounded-2xl p-3 space-y-2.5">
+                <!-- Path Bar -->
+                <div class="flex items-center justify-between gap-2 border-b border-[#22223d] pb-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <button
+                      id="folderBackBtn"
+                      type="button"
+                      onclick="navigateFolderUp()"
+                      class="hidden w-6 h-6 rounded-lg bg-[#1d1d38] hover:bg-[#2a2a4f] text-white flex items-center justify-center text-xs shrink-0 cursor-pointer"
+                      title="Quay lại thư mục cha"
+                    >
+                      ←
+                    </button>
+                    <span class="text-[#8b5cf6] text-sm shrink-0">📁</span>
+                    <span id="currentPathLabel" class="mono text-[11px] font-semibold text-[#a5b4fc] truncate">/home/container</span>
+                  </div>
+                  <span id="fileCountBadge" class="text-[10px] px-2 py-0.5 rounded-md bg-[#191930] text-[#a5b4fc] font-bold shrink-0">0</span>
+                </div>
+
+                <!-- 3 Action Buttons: + New File | + New Folder | Upload -->
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button
+                    type="button"
+                    onclick="openNewFileModal()"
+                    class="py-2 px-1.5 rounded-xl bg-[#191930] hover:bg-[#232342] border border-[#2f2f57] text-white text-[10.5px] font-bold flex items-center justify-center gap-1 transition cursor-pointer"
+                  >
+                    <span class="text-[#a78bfa]">+</span><span>New File</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="openNewFolderModal()"
+                    class="py-2 px-1.5 rounded-xl bg-[#191930] hover:bg-[#232342] border border-[#2f2f57] text-white text-[10.5px] font-bold flex items-center justify-center gap-1 transition cursor-pointer"
+                  >
+                    <span class="text-[#a78bfa]">+</span><span>New Folder</span>
+                  </button>
+
+                  <label
+                    for="realFileUploadInput"
+                    class="btn-primary-violet py-2 px-1.5 rounded-xl text-white text-[10.5px] font-bold flex items-center justify-center gap-1 cursor-pointer select-none"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <span>Upload</span>
+                  </label>
+                  <input id="realFileUploadInput" type="file" multiple class="sr-only" onchange="handleRealFileUpload(event)" />
+                </div>
+
+                <!-- Select All Bar -->
+                <div class="bg-[#0b0b14] border border-[#232340] rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+                  <label class="flex items-center gap-2 text-[11px] font-semibold text-[#c7d2fe] cursor-pointer select-none">
+                    <input
+                      id="selectAllFilesCheckbox"
+                      type="checkbox"
+                      onchange="toggleSelectAllFiles(this.checked)"
+                      class="w-3.5 h-3.5 rounded accent-[#6366f1] cursor-pointer"
+                    />
+                    <span id="selectAllLabelText">Select All (0 selected)</span>
+                  </label>
+                  <span class="text-[10px] text-[#7c7ca3]">Chạm tệp để sửa</span>
+                </div>
+
+                <!-- File & Folder Items List -->
+                <div id="runnerFileList" onscroll="closeFilePopover()" class="space-y-1.5 max-h-[340px] overflow-y-auto pr-0.5"></div>
+              </div>
+
+              <!-- 2B. CODE EDITOR VIEW (MATCHING IMG_0982) -->
+              <div id="fileCodeEditorView" class="hidden panel-card rounded-2xl p-3 space-y-2.5">
+                <!-- Editor Path Header -->
+                <div class="flex items-center justify-between gap-2 border-b border-[#22223d] pb-2">
+                  <button type="button" onclick="closeCodeEditor()" class="flex items-center gap-1.5 text-left min-w-0 cursor-pointer group">
+                    <span class="w-6 h-6 rounded-lg bg-[#191930] group-hover:bg-[#262647] text-white flex items-center justify-center text-xs shrink-0">←</span>
+                    <span class="mono text-[11px] truncate">
+                      <span id="editorDirPrefix" class="text-[#8b5cf6]">/home/container/</span><strong id="editorFileNameLabel" class="text-white">index.js</strong>
+                    </span>
+                  </button>
+                  <span id="editorLangBadge" class="mono text-[9.5px] px-2 py-0.5 rounded-md bg-[#191930] border border-[#2f2f57] text-[#a5b4fc] uppercase shrink-0">
+                    JS
+                  </span>
+                </div>
+
+                <!-- Line-Numbered Dark Code Editor -->
+                <div class="relative flex bg-[#181826] border border-[#2c2c4a] rounded-xl overflow-hidden h-72">
+                  <div
+                    id="codeEditorGutter"
+                    class="mono select-none text-right pr-2.5 pl-2 py-2.5 bg-[#131320] border-r border-[#252540] text-[11px] leading-[1.55] text-[#64648c] overflow-hidden shrink-0"
+                  >1</div>
+                  <textarea
+                    id="codeEditorTextarea"
+                    spellcheck="false"
+                    oninput="syncEditorLineNumbers()"
+                    onscroll="syncEditorScroll()"
+                    class="mono flex-1 bg-transparent text-[#e2e8f0] text-[11px] leading-[1.55] p-2.5 focus:outline-none resize-none whitespace-pre overflow-auto"
+                  ></textarea>
+                </div>
+
+                <!-- Bottom Action Buttons: Cancel & Glowing Emerald Save -->
+                <div class="flex items-center justify-end gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    onclick="closeCodeEditor()"
+                    class="px-4 py-2 rounded-xl bg-[#26263b] hover:bg-[#32324d] text-[#e5e7eb] text-xs font-bold transition cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onclick="saveCodeEditorContent()"
+                    class="btn-emerald-glow px-5 py-2 rounded-xl text-xs font-extrabold cursor-pointer"
+                  >
+                    Save
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- =========================================================
+                 TAB 3: SHARED (MATCHING IMG_0984 & IMG_0985)
+                 ========================================================= -->
+            <div id="ws-tab-shared" class="hidden space-y-3">
+              <!-- Share Server Access Card -->
+              <div class="panel-card rounded-2xl p-3.5 space-y-3">
+                <h2 class="text-xs font-extrabold text-white">Share Server Access (Chia sẻ quyền truy cập máy chủ)</h2>
+
+                <div class="space-y-2">
+                  <input
+                    id="shareUserEmailInput"
+                    type="text"
+                    placeholder="Enter Email... (Nhập Email hoặc Discord tag)"
+                    class="w-full bg-[#19192b] border border-[#2f2f54] rounded-xl px-3 py-2.5 text-xs text-white placeholder-[#78789e] focus:outline-none focus:border-[#8b5cf6]"
+                  />
+
+                  <button
+                    type="button"
+                    onclick="openPermissionsModal()"
+                    class="w-full bg-[#1b1836] hover:bg-[#231f45] border border-[#38316b] rounded-xl px-3 py-2.5 text-xs font-semibold text-[#e0e7ff] flex items-center justify-between transition cursor-pointer"
+                  >
+                    <span id="selectedPermsSummary">Quyền Sử Dụng (Permissions)</span>
+                    <span class="text-[#8b5cf6]">⌄</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="addSharedUser()"
+                    class="btn-grad-mint w-full py-2.5 px-4 rounded-xl text-xs font-extrabold text-white text-center cursor-pointer"
+                  >
+                    + Add Chia Sẻ
+                  </button>
+                </div>
+              </div>
+
+              <!-- Shared Users List -->
+              <div class="space-y-2">
+                <h3 class="text-xs font-extrabold text-white px-0.5">Shared Users (Người dùng được chia sẻ)</h3>
+                <div id="sharedUsersList" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <!-- =========================================================
+                 TAB 4: SETTINGS (MATCHING IMG_0986)
+                 ========================================================= -->
+            <div id="ws-tab-settings" class="hidden space-y-3">
+              <!-- Card 1: Đổi tên máy chủ (Rename Server) -->
+              <div class="panel-card rounded-2xl p-3.5 space-y-2.5">
+                <h2 class="text-xs font-extrabold text-white">Đổi tên máy chủ (Rename Server)</h2>
+
+                <div class="space-y-1">
+                  <label class="block text-[10.5px] font-medium text-[#b4b4d4]">Tên máy chủ hiện tại (Current Server Name)</label>
+                  <input
+                    id="settingsCurrentServerName"
+                    type="text"
+                    readonly
+                    value="community-bot"
+                    class="w-full bg-[#1c1838] border border-[#2f295c] rounded-xl px-3 py-2 text-xs text-[#c4b5fd] font-semibold focus:outline-none"
+                  />
+                </div>
+
+                <div class="space-y-1">
+                  <label for="settingsNewServerName" class="block text-[10.5px] font-medium text-[#b4b4d4]">Nhập tên mới (New Name)</label>
+                  <div class="flex gap-1.5">
+                    <input
+                      id="settingsNewServerName"
+                      type="text"
+                      maxlength="28"
+                      placeholder="vd: community-bot"
+                      class="flex-1 min-w-0 bg-[#0b0b14] border border-[#2e2e54] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#8b5cf6]"
+                    />
+                    <button
+                      type="button"
+                      onclick="saveSettingsServerName()"
+                      class="btn-grad-mint px-3.5 py-2 rounded-xl text-xs font-extrabold text-white shrink-0 cursor-pointer"
+                    >
+                      Lưu tên
+                    </button>
+                  </div>
+                </div>
+
+                <p class="text-[10px] text-[#8e8eb2] leading-snug">
+                  Tên máy chủ không thể chứa ký tự đặc biệt (Server name cannot contain special characters).
+                </p>
+              </div>
+
+              <!-- Card 2: Cài đặt phiên bản (Runtime & Version) -->
+              <div class="panel-card rounded-2xl p-3.5 space-y-2.5">
+                <h2 class="text-xs font-extrabold text-white">Cài đặt phiên bản (Runtime & Version)</h2>
+
+                <div class="space-y-1">
+                  <label for="settingsRuntimeSelect" class="block text-[10.5px] font-medium text-[#b4b4d4]">Môi trường & Ngôn ngữ (Environment & Language)</label>
+                  <select
+                    id="settingsRuntimeSelect"
+                    onchange="onSettingsRuntimeChange(this.value)"
+                    class="w-full bg-[#0b0b14] border border-[#2e2e54] rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-[#8b5cf6] cursor-pointer"
+                  >
+                    <option value="Node.js">Node.js</option>
+                    <option value="Python">Python</option>
+                    <option value="PHP">PHP</option>
+                    <option value="HTML">HTML / Static</option>
+                  </select>
+                </div>
+
+                <div class="space-y-1">
+                  <label for="settingsVersionSelect" class="block text-[10.5px] font-medium text-[#b4b4d4]">Phiên bản (Version)</label>
+                  <select
+                    id="settingsVersionSelect"
+                    class="w-full bg-[#0b0b14] border border-[#2e2e54] rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-[#8b5cf6] cursor-pointer"
+                  ></select>
+                </div>
+
+                <div class="space-y-1">
+                  <label for="settingsStartupFileInput" class="block text-[10.5px] font-medium text-[#b4b4d4]">c) Tệp tin khởi chạy (Startup File)</label>
+                  <div class="flex gap-1.5">
+                    <input
+                      id="settingsStartupFileInput"
+                      type="text"
+                      value="index.js"
+                      class="mono flex-1 min-w-0 bg-[#0b0b14] border border-[#2e2e54] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#8b5cf6]"
+                    />
+                    <button
+                      type="button"
+                      onclick="saveSettingsRuntimeConfig()"
+                      class="btn-grad-mint px-3.5 py-2 rounded-xl text-xs font-extrabold text-white shrink-0 cursor-pointer"
+                    >
+                      Cập nhật
+                    </button>
+                  </div>
+                </div>
+
+                <p id="settingsVersionUpdatedNote" class="text-[10px] text-[#8e8eb2]">
+                  Phiên bản hiện tại được cập nhật cách đây 2 ngày
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ===========================================================
+             VIEW 2: NHẬN XU MỖI NGÀY (ẤN VÀO ĐÂY -> 30S -> NHẬN +1 XU)
+             =========================================================== -->
+        <div id="view-coins" class="hidden space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h1 class="text-sm font-extrabold text-white">Nhận xu mỗi ngày</h1>
+            <button type="button" onclick="navigateTo('servers')" class="text-[11px] font-semibold text-[#8b5cf6] hover:text-white cursor-pointer">
+              ← Máy chủ của tôi
+            </button>
+          </div>
+
+          <section class="panel-card rounded-2xl p-4 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-[#22223d] pb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[#a78bfa]">🎁</span>
+                <h2 class="text-xs font-bold text-white">Điểm danh nhận xu</h2>
+              </div>
+              <span class="text-[11px] font-bold text-[#f59e0b]">Số dư: <span id="coinPageBalance">10</span> xu</span>
+            </div>
+
+            <div class="flex items-center justify-center gap-3.5 py-2">
+              <div class="coin-float shrink-0">
+                <svg class="w-14 h-14 drop-shadow-[0_4px_12px_rgba(245,158,11,0.45)]" viewBox="0 0 64 64" fill="none">
+                  <circle cx="32" cy="32" r="28" fill="#d97706"/>
+                  <circle cx="32" cy="32" r="23" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/>
+                  <path d="M32 18l3.8 7.8 8.6 1.2-6.2 6 1.5 8.5L32 37.4l-7.7 4.1 1.5-8.5-6.2-6 8.6-1.2L32 18z" fill="#b45309"/>
+                </svg>
+              </div>
+              <div>
+                <div class="text-2xl font-extrabold text-white leading-none">+1 xu</div>
+                <div class="text-xs text-[#a5b4fc] font-medium mt-1">mỗi lượt nhận (30 giây) • tối đa 10 xu / ngày</div>
+              </div>
+            </div>
+
+            <!-- Daily Quota Progress -->
+            <div class="space-y-1.5">
+              <div class="w-full h-2 rounded-full bg-[#0b0b14] border border-[#252542] overflow-hidden">
+                <div id="dailyProgressBar" class="h-full bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] rounded-full transition-all duration-300" style="width: 6%;"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-[#c4b5fd]">
+                <span>Đã nhận: <strong id="dailyClaimCountText" class="text-white">0 / 10 xu hôm nay</strong></span>
+                <button type="button" onclick="resetDailyQuotaForTest()" class="text-[10px] text-[#8b5cf6] hover:text-white underline cursor-pointer">
+                  Reset 24h (Test)
+                </button>
+              </div>
+            </div>
+
+            <!-- 24h Cap Banner -->
+            <div id="dailyCapBanner" class="hidden rounded-xl bg-[#191930] border border-[#8b5cf6]/50 p-2.5 text-center space-y-0.5">
+              <div class="text-[11px] font-bold text-[#f59e0b]">🎉 Bạn đã nhận đủ tối đa 10/10 xu hôm nay!</div>
+              <div class="text-[10.5px] text-[#d8b4fe]">
+                Làm mới sau: <strong id="dailyReset24hLabel" class="mono text-white">23h 59m 59s</strong>
+              </div>
+            </div>
+
+            <!-- Manual Two-Step Coin Claim Box -->
+            <div class="space-y-2">
+              <div class="bg-[#0b0b14] border border-[#252542] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="w-6 h-6 rounded-lg bg-[#8b5cf6]/20 text-[#a78bfa] flex items-center justify-center shrink-0">
+                    🕒
+                  </div>
+                  <div class="min-w-0">
+                    <div id="countdownTimerText" class="mono text-xs font-bold text-white leading-none">30s</div>
+                    <div id="countdownSubLabel" class="text-[10px] text-[#8e8eb2] truncate mt-0.5">Sẵn sàng bắt đầu</div>
+                  </div>
+                </div>
+                <span id="coinStepBadge" class="px-2 py-0.5 rounded-md bg-[#191930] border border-[#2f2f57] text-[10px] font-semibold text-[#c4b5fd] shrink-0">
+                  Bước 1/2
+                </span>
+              </div>
+
+              <button
+                id="claimCoinBtn"
+                type="button"
+                onclick="handleCoinActionClick()"
+                class="btn-primary-violet w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white text-center cursor-pointer"
+              >
+                Ấn vào đây để nhận xu
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===========================================================
+             VIEW 3: NÂNG CẤP GÓI (NEW / PRO / SUPPER)
+             =========================================================== -->
+        <div id="view-plans" class="hidden space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h1 class="text-sm font-extrabold text-white">Nâng cấp gói Hosting</h1>
+            <button type="button" onclick="navigateTo('servers')" class="text-[11px] font-semibold text-[#8b5cf6] hover:text-white cursor-pointer">
+              ← Máy chủ của tôi
+            </button>
+          </div>
+
+          <section class="panel-card rounded-2xl p-3.5 space-y-2.5">
+            <!-- New (5 xu) -->
+            <div class="rounded-xl bg-[#16162b] border border-[#2a2a4d] p-3 flex items-center justify-between gap-2.5">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-[#8b5cf6]/25 text-[#a78bfa] flex items-center justify-center text-xs font-bold">◆</span>
+                  <div>
+                    <div class="text-xs font-extrabold text-white">New <span class="text-[11px] font-bold text-[#f59e0b]">• 5 xu</span></div>
+                    <div class="text-[10px] text-[#8e8eb2]">Cấu hình nhẹ, giá rẻ</div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10.5px] text-[#c7d2fe] pt-0.5">
+                  <span>✓ 20% CPU</span>
+                  <span>✓ 40MB RAM</span>
+                  <span>✓ 1GB SSD</span>
+                </div>
+              </div>
+              <button type="button" onclick="openCreateServerModal('New', 5, '20% CPU • 40MB RAM • 1GB SSD')" class="btn-primary-violet px-3 py-2 rounded-xl text-[11px] font-bold text-white shrink-0 cursor-pointer">
+                Mua ngay →
+              </button>
+            </div>
+
+            <!-- Pro (12 xu) -->
+            <div class="rounded-xl bg-[#16162b] border border-[#353563] p-3 flex items-center justify-between gap-2.5">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-[#3b82f6]/25 text-[#60a5fa] flex items-center justify-center text-xs font-bold">❖</span>
+                  <div>
+                    <div class="text-xs font-extrabold text-white">Pro <span class="text-[11px] font-bold text-[#f59e0b]">• 12 xu</span></div>
+                    <div class="text-[10px] text-[#8e8eb2]">Hiệu suất tốt, ổn định</div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10.5px] text-[#c7d2fe] pt-0.5">
+                  <span>✓ 40% CPU</span>
+                  <span>✓ 80MB RAM</span>
+                  <span>✓ 3GB SSD</span>
+                </div>
+              </div>
+              <button type="button" onclick="openCreateServerModal('Pro', 12, '40% CPU • 80MB RAM • 3GB SSD')" class="btn-primary-violet px-3 py-2 rounded-xl text-[11px] font-bold text-white shrink-0 cursor-pointer">
+                Mua ngay →
+              </button>
+            </div>
+
+            <!-- Supper (25 xu) -->
+            <div class="rounded-xl bg-[#16162b] border border-[#463682] p-3 flex items-center justify-between gap-2.5">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-[#a855f7]/25 text-[#d8b4fe] flex items-center justify-center text-xs font-bold">♛</span>
+                  <div>
+                    <div class="text-xs font-extrabold text-white">Supper <span class="text-[11px] font-bold text-[#f59e0b]">• 25 xu</span></div>
+                    <div class="text-[10px] text-[#8e8eb2]">Mạnh mẽ nhất</div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10.5px] text-[#c7d2fe] pt-0.5">
+                  <span>✓ 80% CPU</span>
+                  <span>✓ 160MB RAM</span>
+                  <span>✓ 6GB SSD</span>
+                </div>
+              </div>
+              <button type="button" onclick="openCreateServerModal('Supper', 25, '80% CPU • 160MB RAM • 6GB SSD')" class="btn-primary-violet px-3 py-2 rounded-xl text-[11px] font-bold text-white shrink-0 cursor-pointer">
+                Mua ngay →
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===========================================================
+             VIEW 4: LỊCH SỬ GIAO DỊCH
+             =========================================================== -->
+        <div id="view-history" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h1 class="text-sm font-extrabold text-white">Lịch sử giao dịch</h1>
+            <button type="button" onclick="navigateTo('servers')" class="text-[11px] text-[#8b5cf6] hover:text-white cursor-pointer">
+              ← Máy chủ của tôi
+            </button>
+          </div>
+
+          <div class="panel-card rounded-2xl p-3.5">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="text-[10.5px] text-[#8e8eb2] border-b border-[#252542]">
+                  <th class="pb-2 font-semibold">Loại</th>
+                  <th class="pb-2 font-semibold">Chi tiết</th>
+                  <th class="pb-2 font-semibold">Thời gian</th>
+                  <th class="pb-2 font-semibold text-right">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody id="fullTxBody" class="divide-y divide-[#1c1c36] text-[11px]"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===========================================================
+             VIEW 5: HỖ TRỢ & CÀI ĐẶT TÀI KHOẢN
+             =========================================================== -->
+        <div id="view-settings" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h1 class="text-sm font-extrabold text-white">Tài khoản & Hỗ trợ</h1>
+            <button type="button" onclick="navigateTo('servers')" class="text-[11px] text-[#8b5cf6] hover:text-white cursor-pointer">
+              ← Máy chủ của tôi
+            </button>
+          </div>
+
+          <div class="panel-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-[#5865F2] flex items-center justify-center text-white shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+                </svg>
+              </div>
+              <div>
+                <div id="settingsUserName" class="text-sm font-extrabold text-white">VuTruongSon</div>
+                <div id="settingsAuthState" class="text-xs text-[#10b981] font-semibold">● Đã kết nối Discord OAuth2</div>
+              </div>
+            </div>
+
+            <div class="bg-[#0b0b14] border border-[#252542] rounded-xl p-3 space-y-1.5 text-xs">
+              <div class="flex justify-between">
+                <span class="text-[#8e8eb2]">Domain:</span>
+                <span class="mono text-[#c4b5fd]">bot-hosting.net</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-[#8e8eb2]">Discord Callback:</span>
+                <span class="mono text-[#8b5cf6]">/api/auth/callback</span>
+              </div>
+            </div>
+
+            <button
+              id="settingsAuthBtn"
+              type="button"
+              onclick="toggleDiscordAuth()"
+              class="w-full py-2.5 px-4 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 text-xs font-bold transition cursor-pointer"
+            >
+              Đăng xuất khỏi Discord
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- =============================================================
+           GLOBAL FOOTER BANNER (MATCHING IMG_0979 - IMG_0986)
+           ============================================================= -->
+      <footer class="pt-2 space-y-2.5">
+        <div class="panel-card rounded-2xl p-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-[#5865F2] flex items-center justify-center text-white shrink-0 shadow shadow-[#5865F2]/35">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">Tham gia Discord</div>
+              <div class="text-[10px] text-[#9e9ec4] truncate">Để nhận hỗ trợ nhanh nhất!</div>
+            </div>
+          </div>
+
+          <button type="button" onclick="joinDiscordCommunity()" class="btn-primary-violet px-2.5 py-1.5 rounded-xl text-[10.5px] font-bold text-white shrink-0 cursor-pointer">
+            Tham gia ngay →
+          </button>
+        </div>
+
+        <div class="text-[10px] text-[#6d6d91] text-center pb-1">
+          © 2025 Bot-Hosting. All rights reserved.
+        </div>
+      </footer>
+    </main>
+
+    <!-- ===============================================================
+         FLOATING MULTI-SELECT ACTION BAR (MATCHING IMG_0981)
+         =============================================================== -->
+    <div
+      id="floatingBulkBar"
+      onclick="event.stopPropagation()"
+      class="hidden absolute bottom-16 left-3 right-3 z-40 bg-[#19192e]/95 backdrop-blur-md border border-[#3e3e73] rounded-2xl p-2 shadow-[0_14px_34px_rgba(0,0,0,0.9)] grid grid-cols-3 gap-1.5"
+    >
+      <button
+        type="button"
+        onclick="zipSelectedFiles()"
+        class="py-1.5 px-2 rounded-xl bg-[#242442] hover:bg-[#2f2f54] border border-[#383866] text-left flex items-center gap-1.5 cursor-pointer"
+      >
+        <span class="text-xs shrink-0">📦</span>
+        <div class="min-w-0">
+          <div class="text-[10px] font-extrabold text-white truncate">Archive (.zip)</div>
+          <div class="text-[8.5px] text-[#a5b4fc] truncate">gộp file thành .zip</div>
+        </div>
+      </button>
+
+      <button
+        type="button"
+        onclick="moveSelectedFiles()"
+        class="py-1.5 px-2 rounded-xl bg-[#242442] hover:bg-[#2f2f54] border border-[#383866] text-left flex items-center gap-1.5 cursor-pointer"
+      >
+        <span class="text-xs shrink-0">⇄</span>
+        <div class="min-w-0">
+          <div class="text-[10px] font-extrabold text-white truncate">Move</div>
+          <div class="text-[8.5px] text-[#a5b4fc] truncate">di chuyển</div>
+        </div>
+      </button>
+
+      <button
+        type="button"
+        onclick="deleteSelectedFiles()"
+        class="py-1.5 px-2 rounded-xl bg-[#dc2626] hover:bg-[#b91c1c] text-left flex items-center gap-1.5 shadow shadow-red-600/30 cursor-pointer"
+      >
+        <span class="text-xs shrink-0">🗑️</span>
+        <div class="min-w-0">
+          <div class="text-[10px] font-extrabold text-white truncate">Delete</div>
+          <div class="text-[8.5px] text-red-100 truncate">xoá</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- ===============================================================
+         3-DOT POPOVER MENU (MATCHING IMG_0980)
+         =============================================================== -->
+    <div
+      id="floatingFileMenu"
+      onclick="event.stopPropagation()"
+      class="hidden absolute z-50 w-52 bg-[#1c1c30] border border-[#3c3c6b] rounded-2xl shadow-[0_14px_38px_rgba(0,0,0,0.9)] py-1.5 text-[11px] text-[#f3f4f6]"
+    >
+      <button type="button" onclick="openRenameFileModal()" class="w-full px-3 py-2 text-left hover:bg-[#282845] flex items-center gap-2.5 cursor-pointer">
+        <span>✏️</span><span>Rename <span class="text-[#9ca3af] text-[10px]">(Đổi tên file)</span></span>
+      </button>
+      <button type="button" onclick="downloadSingleFile()" class="w-full px-3 py-2 text-left hover:bg-[#282845] flex items-center gap-2.5 cursor-pointer">
+        <span>⬇️</span><span>Download <span class="text-[#9ca3af] text-[10px]">(Tải file)</span></span>
+      </button>
+      <button type="button" onclick="zipFromFileMenu()" class="w-full px-3 py-2 text-left hover:bg-[#282845] flex items-center gap-2.5 cursor-pointer">
+        <span>📦</span><span>Archive <span class="text-[#9ca3af] text-[10px]">(Gộp file thành .zip)</span></span>
+      </button>
+      <button id="menuExtractBtn" type="button" onclick="extractZipFile()" class="w-full px-3 py-2 text-left hover:bg-[#282845] flex items-center gap-2.5 cursor-pointer">
+        <span>📂</span><span>Unarchive <span class="text-[#9ca3af] text-[10px]">(Giải nén .zip)</span></span>
+      </button>
+      <div class="my-1 border-t border-[#2b2b4a]"></div>
+      <button type="button" onclick="deleteSingleFile()" class="w-full px-3 py-2 text-left hover:bg-red-500/20 text-[#ef4444] font-semibold flex items-center gap-2.5 cursor-pointer">
+        <span>🗑️</span><span>Delete <span class="text-red-300/80 text-[10px]">(Xóa file)</span></span>
+      </button>
+    </div>
+
+    <!-- ===============================================================
+         MODAL: + NEW FILE (MATCHING IMG_0983)
+         =============================================================== -->
+    <div id="newFileModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full bg-[#1e1e2f] border border-[#42426e] rounded-2xl p-4 space-y-3.5 shadow-2xl">
+        <h3 class="text-sm font-bold text-white leading-snug">
+          Enter File Name (Vui lòng nhập tên file)
+        </h3>
+        <form onsubmit="confirmCreateNewFile(event)" class="space-y-3.5">
+          <input
+            id="newFileModalInput"
+            type="text"
+            placeholder="example.js"
+            class="mono w-full bg-[#2a2a3c] border border-[#4a4a6e] rounded-xl px-3 py-2.5 text-xs text-white placeholder-[#7c7c9c] focus:outline-none focus:border-[#8b5cf6]"
+          />
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onclick="closeNewFileModal()"
+              class="py-2.5 px-3 rounded-xl bg-[#2c2c3e] hover:bg-[#38384f] border border-[#454563] text-[#d1d5db] text-xs font-bold cursor-pointer"
+            >
+              Cancel (Hủy)
+            </button>
+            <button
+              type="submit"
+              class="btn-grad-mint py-2.5 px-3 rounded-xl text-xs font-extrabold text-white cursor-pointer"
+            >
+              Save (Lưu)
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===============================================================
+         MODAL: + NEW FOLDER
+         =============================================================== -->
+    <div id="newFolderModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full bg-[#1e1e2f] border border-[#42426e] rounded-2xl p-4 space-y-3.5 shadow-2xl">
+        <h3 class="text-sm font-bold text-white leading-snug">
+          Enter Folder Name (Nhập tên thư mục mới)
+        </h3>
+        <form onsubmit="confirmCreateNewFolder(event)" class="space-y-3.5">
+          <input
+            id="newFolderModalInput"
+            type="text"
+            placeholder="vd: commands, utils"
+            class="mono w-full bg-[#2a2a3c] border border-[#4a4a6e] rounded-xl px-3 py-2.5 text-xs text-white placeholder-[#7c7c9c] focus:outline-none focus:border-[#8b5cf6]"
+          />
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onclick="closeNewFolderModal()"
+              class="py-2.5 px-3 rounded-xl bg-[#2c2c3e] hover:bg-[#38384f] border border-[#454563] text-[#d1d5db] text-xs font-bold cursor-pointer"
+            >
+              Cancel (Hủy)
+            </button>
+            <button
+              type="submit"
+              class="btn-grad-mint py-2.5 px-3 rounded-xl text-xs font-extrabold text-white cursor-pointer"
+            >
+              Create (Tạo)
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===============================================================
+         MODAL: CHỌN QUYỀN SỬ DỤNG / SELECT PERMISSIONS (MATCHING IMG_0985)
+         =============================================================== -->
+    <div id="permissionsModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
+      <div class="w-full bg-[#222234] border border-[#4a4a75] rounded-2xl p-4 space-y-3.5 shadow-2xl">
+        <h3 class="text-sm font-extrabold text-white text-center">
+          Chọn Quyền Sử Dụng (Select Permissions)
+        </h3>
+
+        <div class="grid grid-cols-2 gap-3 text-[11px]">
+          <!-- Column 1: Nhóm Console & Nhóm File -->
+          <div class="space-y-3">
+            <!-- Nhóm Console [M] -->
+            <div class="space-y-1">
+              <div class="font-bold text-white flex items-center gap-1">
+                <span>Nhóm Console</span>
+                <span class="text-[#f59e0b] font-extrabold">[M]</span>
+              </div>
+              <label class="flex items-center gap-1.5 text-[#e5e7eb] cursor-pointer">
+                <input type="checkbox" id="perm_console_full" checked onchange="toggleAllConsolePerms(this.checked)" class="w-3.5 h-3.5 rounded accent-[#6366f1]" />
+                <span>Full quyền</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[#d1d5db] pl-2 cursor-pointer">
+                <input type="checkbox" class="perm-check w-3.5 h-3.5 rounded accent-[#6366f1]" data-group="Console" value="Start" checked />
+                <span><strong class="text-[#f59e0b]">[S]</strong> Start</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[#d1d5db] pl-2 cursor-pointer">
+                <input type="checkbox" class="perm-check w-3.5 h-3.5 rounded accent-[#6366f1]" data-group="Console" value="Stop" checked />
+                <span><strong class="text-[#f59e0b]">[S]</strong> Stop</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[#d1d5db] pl-2 cursor-pointer">
+                <input type="checkbox" class="perm-check w-3.5 h-3.5 rounded accent-[#6366f1]" data-group="Console" value="Reset" checked />
+                <span><strong class="text-[#f59e0b]">[S]</strong> Reset</span>
+              </label>
+            </div>
+
+            <!-- Nhóm File [M] -->
+            <div class="space-y-1">
+              <label class="font-bold text-white flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="perm_file_master" checked onchange="toggleGroupPerms('Files', this.checked)" class="w-3.5 h-3.5 rounded accent-[#6366f1]" />
+                <span>Nhóm File <span class="text-[#f59e0b]">[M]</span></span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[#d1d5db] pl-2 cursor-pointer">
+                <input type="checkbox" class="perm-check w-3.5 h-3.5 rounded accent-[#6366f1]" data-group="Files" value="Tải file" checked />
+                <span><strong class="text-[#f59e0b]">[S]</strong> Tải file</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[#d1d5db] pl-2 cursor-pointer">
+                <input type="checkbox" class="perm-check w-3.5 h-3.5 rounded accent-[#6366f1]" data-group="Files" value="Xoá file" checked />
+                <span><strong class="text-[#f59e0b]">[S]</strong> Xoá file</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[#d1d5db] pl-2 cursor-pointer">
+                <input type="checkbox" class="perm-check w-3.5 h-3.5 rounded accent-[#6366f1]" data-group="Files" value="Nén file" checked />
+                <span><strong class="text-[#f59e0b]">[S]</strong> Nén file</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[#d1d5db] pl-2 cursor-pointer">
+                <input type="checkbox" class="perm-check w-3.5 h-3.5 rounded accent-[#6366f1]" data-group="Files" value="Gộp file" checked />
+                <span><strong class="text-[#f59e0b]">[S]</strong> Gộp file</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[#d1d5db] pl-2 cursor-pointer">
+                <input type="checkbox" class="perm-check w-3.5 h-3.5 rounded accent-[#6366f1]" data-group="Files" value="Đổi tên file" checked />
+                <span><strong class="text-[#f59e0b]">[S]</strong> Đổi tên file</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Column 2: Nhóm Share & Nhóm Setting -->
+          <div class="space-y-3">
+            <!-- Nhóm Share [M] -->
+            <div class="space-y-1">
+              <label class="font-bold text-white flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="perm_share_master" checked onchange="toggleGroupPerms('Startup', this.checked)" class="w-3.5 h-3.5 rounded accent-[#6366f1]" />
+                <span>Nhóm Share <span class="text-[#f59e0b]">[M]</span></span>
+              </label>
+              <label class="flex items-start gap-1.5 text-[#d1d5db] pl-2 cursor-pointer">
+                <input type="checkbox" class="perm-check mt-0.5 w-3.5 h-3.5 rounded accent-[#6366f1]" data-group="Startup" value="Xoá người được chia sẻ" checked />
+                <span class="leading-tight"><strong class="text-[#f59e0b]">[S]</strong> Xoá người được chia sẻ</span>
+              </label>
+              <label class="flex items-start gap-1.5 text-[#d1d5db] pl-2 cursor-pointer">
+                <input type="checkbox" class="perm-check mt-0.5 w-3.5 h-3.5 rounded accent-[#6366f1]" data-group="Startup" value="Thêm người được chia sẻ" checked />
+                <span class="leading-tight"><strong class="text-[#f59e0b]">[S]</strong> Thêm người được chia sẻ</span>
+              </label>
+            </div>
+
+            <!-- Nhóm Setting [M] -->
+            <div class="space-y-1">
+              <label class="font-bold text-white flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="perm_setting_master" checked onchange="toggleGroupPerms('Settings', this.checked)" class="w-3.5 h-3.5 rounded accent-[#6366f1]" />
+                <span>Nhóm Setting <span class="text-[#f59e0b]">[M]</span></span>
+              </label>
+              <label class="flex items-start gap-1.5 text-[#d1d5db] pl-2 cursor-pointer">
+                <input type="checkbox" class="perm-check mt-0.5 w-3.5 h-3.5 rounded accent-[#6366f1]" data-group="Settings" value="Đổi tên máy chủ" checked />
+                <span class="leading-tight"><strong class="text-[#f59e0b]">[S]</strong> Đổi tên máy chủ</span>
+              </label>
+              <label class="flex items-start gap-1.5 text-[#d1d5db] pl-2 cursor-pointer">
+                <input type="checkbox" class="perm-check mt-0.5 w-3.5 h-3.5 rounded accent-[#6366f1]" data-group="Settings" value="Cài đặt phiên bản" checked />
+                <span class="leading-tight"><strong class="text-[#f59e0b]">[S]</strong> Cài đặt phiên bản</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button
+            type="button"
+            onclick="closePermissionsModal()"
+            class="py-2.5 px-3 rounded-xl bg-[#38384f] hover:bg-[#464663] text-[#e5e7eb] text-xs font-bold cursor-pointer"
+          >
+            Cancel (Hủy)
+          </button>
+          <button
+            type="button"
+            onclick="confirmPermissionsAndAdd()"
+            class="btn-grad-mint py-2.5 px-3 rounded-xl text-xs font-extrabold text-white cursor-pointer"
+          >
+            + Add Chia Sẻ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===============================================================
+         MODAL ĐỔI TÊN FILE
+         =============================================================== -->
+    <div id="renameFileModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full bg-[#1e1e2f] border border-[#42426e] rounded-2xl p-4 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-[#2b2b4a] pb-2">
+          <h3 class="text-xs font-extrabold text-white">Đổi tên tệp tin (Rename)</h3>
+          <button type="button" onclick="closeRenameModal()" class="w-6 h-6 rounded-lg bg-[#282842] text-[#c4b5fd] hover:text-white flex items-center justify-center text-xs cursor-pointer">✕</button>
+        </div>
+        <form onsubmit="confirmRenameFile(event)" class="space-y-3">
+          <div>
+            <label for="renameInputField" class="block text-[11px] font-semibold text-[#c4b5fd] mb-1">Tên tệp / thư mục mới</label>
+            <input
+              id="renameInputField"
+              type="text"
+              class="mono w-full bg-[#121220] border border-[#3a3a66] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#8b5cf6]"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="closeRenameModal()" class="py-2 px-3 rounded-xl bg-[#282842] text-[#d1d5db] text-xs font-semibold cursor-pointer">Hủy</button>
+            <button type="submit" class="btn-primary-violet py-2 px-3 rounded-xl text-xs font-extrabold text-white cursor-pointer">Lưu tên mới</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===============================================================
+         MODAL ĐỔI TÊN MÁY CHỦ TỪ DANH SÁCH
+         =============================================================== -->
+    <div id="renameServerModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full bg-[#1e1e2f] border border-[#42426e] rounded-2xl p-4 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-[#2b2b4a] pb-2">
+          <h3 class="text-xs font-extrabold text-white">Đổi tên máy chủ</h3>
+          <button type="button" onclick="closeRenameServerModal()" class="w-6 h-6 rounded-lg bg-[#282842] text-[#c4b5fd] hover:text-white flex items-center justify-center text-xs cursor-pointer">✕</button>
+        </div>
+        <form onsubmit="confirmRenameServer(event)" class="space-y-3">
+          <div>
+            <label for="renameServerInputField" class="block text-[11px] font-semibold text-[#c4b5fd] mb-1">Tên máy chủ mới</label>
+            <input
+              id="renameServerInputField"
+              type="text"
+              maxlength="28"
+              placeholder="vd: community-bot"
+              class="w-full bg-[#121220] border border-[#3a3a66] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#8b5cf6]"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="closeRenameServerModal()" class="py-2 px-3 rounded-xl bg-[#282842] text-[#d1d5db] text-xs font-semibold cursor-pointer">Hủy</button>
+            <button type="submit" class="btn-primary-violet py-2 px-3 rounded-xl text-xs font-extrabold text-white cursor-pointer">Lưu tên</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===============================================================
+         MODAL KHỞI TẠO MÁY CHỦ MỚI
+         =============================================================== -->
+    <div id="createModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+      <div class="w-full bg-[#16162b] border border-[#3a3a6b] rounded-2xl p-4 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-[#262647] pb-2.5">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Khởi tạo Máy chủ mới</h3>
+            <p id="modalPlanSubtitle" class="text-[11px] text-[#a5b4fc]">Gói New • Giá 5 xu</p>
+          </div>
+          <button type="button" onclick="closeCreateServerModal()" class="w-7 h-7 rounded-lg bg-[#232342] text-[#c4b5fd] hover:text-white flex items-center justify-center text-xs cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <form onsubmit="confirmPurchaseServer(event)" class="space-y-3">
+          <div>
+            <label for="modalServerName" class="block text-[11px] font-semibold text-[#c4b5fd] mb-1">Tên máy chủ của bạn</label>
+            <input
+              id="modalServerName"
+              type="text"
+              maxlength="26"
+              placeholder="vd: community-bot"
+              class="w-full bg-[#0b0b14] border border-[#2f2f57] rounded-xl px-3 py-2 text-xs text-white placeholder-[#68688f] focus:outline-none focus:border-[#8b5cf6]"
+            />
+          </div>
+
+          <div>
+            <label for="modalRuntimeSelect" class="block text-[11px] font-semibold text-[#c4b5fd] mb-1">Môi trường chạy Script (Runtime)</label>
+            <select id="modalRuntimeSelect" class="w-full bg-[#0b0b14] border border-[#2f2f57] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#8b5cf6]">
+              <option value="Node.js">Node.js (index.js)</option>
+              <option value="Python">Python (main.py)</option>
+              <option value="PHP">PHP (index.php)</option>
+              <option value="HTML">HTML / Static (index.html)</option>
+            </select>
+          </div>
+
+          <div class="bg-[#0b0b14] border border-[#252542] rounded-xl p-2.5 flex items-center justify-between text-xs">
+            <span class="text-[#8e8eb2]">Số dư hiện tại / Chi phí:</span>
+            <span id="modalBalanceCheck" class="mono font-bold text-[#f59e0b]">10 xu / -5 xu</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="closeCreateServerModal()" class="py-2 px-3 rounded-xl bg-[#232342] hover:bg-[#2f2f57] text-[#d1d5db] text-xs font-semibold cursor-pointer">
+              Hủy bỏ
+            </button>
+            <button type="submit" class="btn-primary-violet py-2 px-3 rounded-xl text-xs font-extrabold text-white cursor-pointer">
+              Xác nhận tạo →
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===============================================================
+         TOAST NOTIFICATION
+         =============================================================== -->
+    <div id="toastBox" class="pointer-events-none absolute bottom-3 left-3 right-3 z-50 flex justify-center opacity-0 translate-y-2 transition-all duration-200">
+      <div class="bg-[#1b1b34] border border-[#8b5cf6] text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-xl flex items-center gap-2 max-w-full">
+        <span id="toastDot" class="w-2 h-2 rounded-full bg-[#10b981] shrink-0"></span>
+        <span id="toastMsg" class="truncate">Thông báo</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * Phiên bản runtime hỗ trợ cho Settings Tab (IMG_0986)
+     */
+    const RUNTIME_VERSIONS = {
+      'Node.js': {
+        versions: ['Node.js 20.x (LTS)', 'Node.js 22.x (Current)', 'Node.js 18.x'],
+        defaultStartup: 'index.js'
+      },
+      Python: {
+        versions: ['Python 3.11', 'Python 3.12', 'Python 3.10'],
+        defaultStartup: 'main.py'
+      },
+      PHP: {
+        versions: ['PHP 8.2', 'PHP 8.3', 'PHP 8.1'],
+        defaultStartup: 'index.php'
+      },
+      HTML: {
+        versions: ['Nginx Static 1.26', 'Caddy Static 2.8'],
+        defaultStartup: 'index.html'
+      }
+    };
+
+    /**
+     * Trạng thái ứng dụng toàn cục Bot-Hosting (bot-hosting.net)
+     */
+    const appState = {
+      loggedIn: true,
+      username: 'VuTruongSon',
+      coins: 10, // +10 xu tự động khi đăng nhập Discord
+      currentPlan: 'VIP',
+      dailyEarned: 0,
+      dailyLimit: 10,
+      coinTaskState: 'idle', // 'idle' | 'counting' | 'ready' | 'capped'
+      cooldownSeconds: 30,
+      dailyResetSeconds: 86399,
+      selectedPlanForModal: { name: 'New', cost: 5, specs: '20% CPU • 40MB RAM • 1GB SSD' },
+      openMenuItemId: null,
+      renamingItemId: null,
+      renamingServerId: null,
+      editingFileId: null,
+      serverWorkspaceOpen: false,
+      activeWorkspaceTab: 'console', // 'console' | 'files' | 'shared' | 'settings'
+      currentFolderPath: [], // [] = /home/container, ['commands'] = /home/container/commands
+      servers: [
+        {
+          id: 'srv_community_bot',
+          name: 'community-bot',
+          plan: 'New',
+          specs: '20% CPU • 40MB RAM • 1GB SSD',
+          runtime: 'Node.js',
+          version: 'Node.js 20.x (LTS)',
+          startupFile: 'index.js',
+          versionUpdatedNote: 'Phiên bản hiện tại được cập nhật cách đây 2 ngày',
+          remainingSeconds: 23 * 3600 + 59 * 60 + 12,
+          running: true,
+          cpuUsage: '0.7%',
+          ramUsage: '86 MB',
+          ramLimit: '2 GB',
+          uptimeText: '12d 4h',
+          sharedUsers: [
+            { id: 'su_1', name: 'Alex#1234', avatarType: 'discord', perms: ['Console', 'Files', 'Startup', 'Settings'] },
+            { id: 'su_2', name: 'Sarah_D', avatarType: 'girl', perms: ['Console', 'Files', 'Startup', 'Settings'] }
+          ],
+          items: [
+            { id: 'itm_f1', type: 'folder', name: 'commands', parentPath: '', fileCount: 14, selected: false },
+            { id: 'itm_f2', type: 'folder', name: 'events', parentPath: '', fileCount: 8, selected: false },
+            { id: 'itm_f3', type: 'folder', name: 'node_modules', parentPath: '', fileCount: 125, selected: false },
+            {
+              id: 'itm_1',
+              type: 'file',
+              name: 'index.js',
+              parentPath: '',
+              sizeBytes: 4300,
+              size: '4.2 KB',
+              selected: false,
+              content:
+`const { Client, GatewayIntentBits } = require('discord.js');
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages]
+});
+
+client.on('ready', () => {
+  console.log(\`Logged in as \${client.user.tag}!\`);
+});
+
+client.on('messageCreate', (message) => {
+  if (message.content === 'ping') {
+    message.reply('Pong!');
+  }
+});
+
+client.login('YOUR_BOT_TOKEN');`,
+              blob: null,
+              archiveEntries: null
+            },
+            {
+              id: 'itm_2',
+              type: 'file',
+              name: 'package.json',
+              parentPath: '',
+              sizeBytes: 1126,
+              size: '1.1 KB',
+              selected: false,
+              content:
+`{
+  "name": "community-bot",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "discord.js": "^14.15.3"
+  }
+}`,
+              blob: null,
+              archiveEntries: null
+            },
+            {
+              id: 'itm_3',
+              type: 'file',
+              name: 'config.json',
+              parentPath: '',
+              sizeBytes: 512,
+              size: '512 B',
+              selected: false,
+              content:
+`{
+  "prefix": "!",
+  "guildId": "10982736451928374"
+}`,
+              blob: null,
+              archiveEntries: null
+            },
+            {
+              id: 'itm_4',
+              type: 'file',
+              name: '.env',
+              parentPath: '',
+              sizeBytes: 256,
+              size: '256 B',
+              selected: false,
+              content:
+`DISCORD_TOKEN=MTI0OTg1NzM2NDIx.G8xLpQ.secret_key
+DATABASE_URL=postgres://bot_user:pass@localhost:5432/community`,
+              blob: null,
+              archiveEntries: null
+            },
+            {
+              id: 'itm_sub_1',
+              type: 'file',
+              name: 'ping.js',
+              parentPath: 'commands',
+              sizeBytes: 640,
+              size: '640 B',
+              selected: false,
+              content: `module.exports = {\n  name: 'ping',\n  execute(msg) {\n    msg.reply('Pong!');\n  }\n};`,
+              blob: null,
+              archiveEntries: null
+            }
+          ],
+          logs: [
+            '[10:06:40] [MESSAGE] Error: API connection timeout (retrying)...',
+            '[10:06:45] [SYSTEM] API connection restored.',
+            '[10:06:50] [INFO] Data sync complete.',
+            '[10:06:55] [MESSAGE] Received command \'!settings\'...',
+            '[10:06:58] [INFO] Settings loaded for server \'Dev Hub\'.',
+            '[10:07:00] [READY] All modules healthy.',
+            '[10:07:05] [INFO] Connection pool established...',
+            '[10:07:05] [SYSTEM] Module \'music-core\' pre-loading.',
+            '[10:07:10] [SYSTEM] Module \'moderation\' pre-loading.',
+            '[10:07:15] [DATABASE] Performance optimization: Indexing complete',
+            '[10:07:20] [MESSAGE] Processing queue is empty.',
+            '[10:07:25] [SYSTEM] Service is stable. Heartbeat check OK.',
+            '[10:07:30] [MESSAGE] Incoming request: "!help"',
+            '[10:07:30] [MESSAGE] Responded with help menu.'
+          ]
+        },
+        {
+          id: 'srv_anime',
+          name: 'Server Anime',
+          plan: 'Pro',
+          specs: '40% CPU • 80MB RAM • 3GB SSD',
+          runtime: 'Python',
+          version: 'Python 3.11',
+          startupFile: 'main.py',
+          versionUpdatedNote: 'Phiên bản hiện tại được cập nhật cách đây 1 ngày',
+          remainingSeconds: 6 * 86400 + 14 * 3600 + 30 * 60 + 45,
+          running: true,
+          cpuUsage: '1.2%',
+          ramUsage: '112 MB',
+          ramLimit: '2 GB',
+          uptimeText: '6d 14h',
+          sharedUsers: [
+            { id: 'su_3', name: 'Alex#1234', avatarType: 'discord', perms: ['Console', 'Files'] }
+          ],
+          items: [
+            { id: 'itm_a1', type: 'folder', name: 'cogs', parentPath: '', fileCount: 5, selected: false },
+            {
+              id: 'itm_a2',
+              type: 'file',
+              name: 'main.py',
+              parentPath: '',
+              sizeBytes: 1890,
+              size: '1.8 KB',
+              selected: false,
+              content: `import discord\nfrom discord.ext import commands\n\nbot = commands.Bot(command_prefix="!")\n\n@bot.event\nasync def on_ready():\n    print(f"Server Anime online: {bot.user}")\n\nbot.run("YOUR_TOKEN")`,
+              blob: null,
+              archiveEntries: null
+            },
+            {
+              id: 'itm_a3',
+              type: 'file',
+              name: 'requirements.txt',
+              parentPath: '',
+              sizeBytes: 84,
+              size: '84 B',
+              selected: false,
+              content: `discord.py==2.4.0\naiohttp==3.9.5`,
+              blob: null,
+              archiveEntries: null
+            }
+          ],
+          logs: [
+            '[10:08:01] [SYSTEM] Starting Python 3.11 environment...',
+            '[10:08:03] [READY] Server Anime connected to Discord Gateway.',
+            '[10:08:10] [INFO] Anime schedule module loaded.'
+          ]
+        },
+        {
+          id: 'srv_vip',
+          name: 'Server VIP',
+          plan: 'Supper',
+          specs: '80% CPU • 160MB RAM • 6GB SSD',
+          runtime: 'PHP',
+          version: 'PHP 8.2',
+          startupFile: 'index.php',
+          versionUpdatedNote: 'Phiên bản hiện tại được cập nhật hôm nay',
+          remainingSeconds: 29 * 86400 + 8 * 3600 + 15 * 60 + 20,
+          running: false,
+          cpuUsage: '0.0%',
+          ramUsage: '0 MB',
+          ramLimit: '4 GB',
+          uptimeText: '0d 0h',
+          sharedUsers: [],
+          items: [
+            {
+              id: 'itm_v1',
+              type: 'file',
+              name: 'index.php',
+              parentPath: '',
+              sizeBytes: 940,
+              size: '940 B',
+              selected: false,
+              content: `<?php\necho json_encode(["status" => "ok", "server" => "Server VIP"]);\n?>`,
+              blob: null,
+              archiveEntries: null
+            },
+            {
+              id: 'itm_v2',
+              type: 'file',
+              name: 'index.html',
+              parentPath: '',
+              sizeBytes: 1220,
+              size: '1.2 KB',
+              selected: false,
+              content: `<!DOCTYPE html>\n<html>\n<body><h1>Bot-Hosting VIP Landing</h1></body>\n</html>`,
+              blob: null,
+              archiveEntries: null
+            }
+          ],
+          logs: [
+            '[10:09:00] [SYSTEM] Server VIP (PHP 8.2) initialized and waiting.'
+          ]
+        }
+      ],
+      activeServerId: 'srv_community_bot',
+      timers: {},
+      transactions: [
+        { type: 'Thưởng đăng nhập Discord', detail: '+10 xu', time: '25/04/2025 14:30', positive: true },
+        { type: 'Mua gói', detail: 'Pro - 7 ngày', time: '25/04/2025 13:20', positive: false },
+        { type: 'Nâng cấp', detail: 'Lên Supper', time: '24/04/2025 20:15', positive: false }
+      ]
+    };
+
+    /* =================================================================
+       NAVIGATION & DRAWER CONTROLS
+       ================================================================= */
+    function toggleDrawer(forceState) {
+      const drawer = document.getElementById('sideDrawer');
+      const backdrop = document.getElementById('drawerBackdrop');
+      const isOpen = !drawer.classList.contains('-translate-x-full');
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+
+      if (shouldOpen) {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function navigateTo(viewKey) {
+      toggleDrawer(false);
+      closeAllPopovers();
+
+      if (!appState.loggedIn) {
+        showLoginScreen();
+        return;
+      }
+
+      const targetView = viewKey === 'support' ? 'settings' : viewKey;
+      const viewIds = ['view-login', 'view-servers', 'view-coins', 'view-plans', 'view-history', 'view-settings'];
+      viewIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      const activeEl = document.getElementById(`view-${targetView}`);
+      if (activeEl) activeEl.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        const isMatch = btn.getAttribute('data-nav') === viewKey;
+        btn.className = isMatch
+          ? 'nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] shadow-md shadow-indigo-700/25 cursor-pointer'
+          : 'nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-[#a5a5c7] hover:text-white hover:bg-[#191930] transition cursor-pointer';
+      });
+
+      if (viewKey === 'servers') {
+        appState.serverWorkspaceOpen = false;
+      }
+
+      const scrollArea = document.getElementById('mainScrollArea');
+      if (scrollArea) scrollArea.scrollTop = 0;
+
+      renderAll();
+    }
+
+    function showLoginScreen() {
+      ['view-servers', 'view-coins', 'view-plans', 'view-history', 'view-settings'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      document.getElementById('view-login').classList.remove('hidden');
+      renderAll();
+    }
+
+    function toggleDiscordDropdown(e) {
+      e.stopPropagation();
+      const dd = document.getElementById('discordDropdown');
+      dd.classList.toggle('hidden');
+    }
+
+    function closeDiscordDropdown() {
+      const dd = document.getElementById('discordDropdown');
+      if (dd) dd.classList.add('hidden');
+    }
+
+    function closeAllPopovers() {
+      closeFilePopover();
+      closeDiscordDropdown();
+    }
+
+    function loginWithDiscord() {
+      appState.loggedIn = true;
+      appState.username = 'VuTruongSon';
+      appState.coins += 10;
+      appState.transactions.unshift({
+        type: 'Thưởng đăng nhập Discord',
+        detail: '+10 xu',
+        time: getFormattedNow(),
+        positive: true
+      });
+      navigateTo('servers');
+      showToast('Đăng nhập Discord thành công! Nhận ngay +10 xu.', 'success');
+    }
+
+    function toggleDiscordAuth() {
+      if (appState.loggedIn) {
+        appState.loggedIn = false;
+        appState.username = 'Khách';
+        appState.coins = 0;
+        appState.coinTaskState = 'idle';
+        appState.cooldownSeconds = 30;
+        toggleDrawer(false);
+        showLoginScreen();
+        showToast('Đã đăng xuất tài khoản Discord', 'info');
+      } else {
+        loginWithDiscord();
+      }
+    }
+
+    function showNotifInfo() {
+      const badge = document.getElementById('notifBadge');
+      if (badge) badge.classList.add('hidden');
+      showToast('Bot-Hosting: Hệ thống Node.js, Python, PHP hoạt động ổn định!', 'info');
+    }
+
+    function joinDiscordCommunity() {
+      showToast('Đã sao chép link Discord hỗ trợ: discord.gg/bot-hosting', 'success');
+    }
+
+    function getFormattedNow() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function getTimeHMS() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    /* =================================================================
+       COIN ECONOMY (MANUAL 2-STEP CLAIM + 30S TIMER + 10/DAY CAP)
+       ================================================================= */
+    function handleCoinActionClick() {
+      if (!appState.loggedIn) {
+        showToast('Vui lòng đăng nhập Discord trước!', 'error');
+        return;
+      }
+      if (appState.dailyEarned >= appState.dailyLimit || appState.coinTaskState === 'capped') {
+        showToast(`Đã nhận đủ 10/10 xu hôm nay! Làm mới sau ${format24hCountdown(appState.dailyResetSeconds)}.`, 'error');
+        return;
+      }
+
+      if (appState.coinTaskState === 'idle') {
+        appState.coinTaskState = 'counting';
+        appState.cooldownSeconds = 30;
+        renderAll();
+        showToast('Bắt đầu đếm ngược 30 giây...', 'info');
+        return;
+      }
+
+      if (appState.coinTaskState === 'counting') {
+        showToast(`Vui lòng chờ hết ${appState.cooldownSeconds}s nữa!`, 'info');
+        return;
+      }
+
+      if (appState.coinTaskState === 'ready') {
+        appState.coins += 1;
+        appState.dailyEarned += 1;
+        appState.transactions.unshift({
+          type: 'Nhận xu',
+          detail: '+1 xu',
+          time: getFormattedNow(),
+          positive: true
+        });
+
+        if (appState.dailyEarned >= appState.dailyLimit) {
+          appState.coinTaskState = 'capped';
+          appState.dailyResetSeconds = 86399;
+          renderAll();
+          showToast('Bạn đã nhận đủ tối đa 10/10 xu hôm nay! Làm mới sau 24 giờ.', 'success');
+        } else {
+          appState.coinTaskState = 'idle';
+          appState.cooldownSeconds = 30;
+          renderAll();
+          showToast(`Nhận thành công +1 xu! (${appState.dailyEarned}/${appState.dailyLimit} hôm nay)`, 'success');
+        }
+      }
+    }
+
+    function resetDailyQuotaForTest() {
+      appState.dailyEarned = 0;
+      appState.coinTaskState = 'idle';
+      appState.cooldownSeconds = 30;
+      appState.dailyResetSeconds = 86399;
+      renderAll();
+      showToast('Đã đặt lại lượt nhận xu (0 / 10 xu hôm nay)!', 'info');
+    }
+
+    function formatServerRemainingTime(totalSec) {
+      if (!totalSec || totalSec <= 0) return '00h 00m 00s';
+      const days = Math.floor(totalSec / 86400);
+      const rem = totalSec % 86400;
+      const h = Math.floor(rem / 3600);
+      const m = Math.floor((rem % 3600) / 60);
+      const s = rem % 60;
+      if (days > 0) return `${days} ngày ${h}h ${m}m ${s}s`;
+      return `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+    }
+
+    function format24hCountdown(totalSec) {
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}h ${m}m ${s}s`;
+    }
+
+    function updateDailyCoinTimerUI() {
+      const timerEl = document.getElementById('countdownTimerText');
+      const subLabelEl = document.getElementById('countdownSubLabel');
+      const reset24hLabelEl = document.getElementById('dailyReset24hLabel');
+      const progressEl = document.getElementById('dailyProgressBar');
+      const stepBadgeEl = document.getElementById('coinStepBadge');
+      const claimBtnEl = document.getElementById('claimCoinBtn');
+
+      const isCapped = appState.dailyEarned >= appState.dailyLimit || appState.coinTaskState === 'capped';
+
+      if (isCapped) {
+        const fmt = format24hCountdown(appState.dailyResetSeconds);
+        if (timerEl) timerEl.textContent = fmt;
+        if (subLabelEl) subLabelEl.textContent = 'làm mới trong vòng 24 giờ tới';
+        if (reset24hLabelEl) reset24hLabelEl.textContent = fmt;
+        if (stepBadgeEl) stepBadgeEl.textContent = 'Đạt 10/10 xu';
+        if (progressEl) progressEl.style.width = '100%';
+        if (claimBtnEl) {
+          claimBtnEl.disabled = true;
+          claimBtnEl.textContent = 'Đã nhận đủ 10/10 xu hôm nay';
+          claimBtnEl.className = 'btn-primary-violet w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white text-center opacity-50 cursor-not-allowed';
+        }
+        return;
+      }
+
+      if (appState.coinTaskState === 'counting') {
+        const sec = String(appState.cooldownSeconds).padStart(2, '0');
+        const pct = Math.min(100, Math.max(6, ((30 - appState.cooldownSeconds) / 30) * 100));
+        if (timerEl) timerEl.textContent = `${sec}s`;
+        if (subLabelEl) subLabelEl.textContent = 'Đang đếm ngược 30 giây...';
+        if (stepBadgeEl) stepBadgeEl.textContent = 'Đang đếm';
+        if (progressEl) progressEl.style.width = `${pct}%`;
+        if (claimBtnEl) {
+          claimBtnEl.disabled = true;
+          claimBtnEl.textContent = `Đang đếm ngược (${sec}s)...`;
+          claimBtnEl.className = 'btn-primary-violet w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white text-center opacity-70 cursor-not-allowed';
+        }
+      } else if (appState.coinTaskState === 'ready') {
+        if (timerEl) timerEl.textContent = '0s';
+        if (subLabelEl) subLabelEl.textContent = 'Hoàn tất 30s! Bấm để nhận +1 xu';
+        if (stepBadgeEl) stepBadgeEl.textContent = 'Bước 2/2';
+        if (progressEl) progressEl.style.width = '100%';
+        if (claimBtnEl) {
+          claimBtnEl.disabled = false;
+          claimBtnEl.textContent = 'Nhận +1 xu ngay →';
+          claimBtnEl.className = 'btn-emerald-glow w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-center cursor-pointer';
+        }
+      } else {
+        const pct = Math.min(100, Math.max(6, (appState.dailyEarned / appState.dailyLimit) * 100));
+        if (timerEl) timerEl.textContent = '30s';
+        if (subLabelEl) subLabelEl.textContent = 'Sẵn sàng bắt đầu';
+        if (stepBadgeEl) stepBadgeEl.textContent = 'Bước 1/2';
+        if (progressEl) progressEl.style.width = `${pct}%`;
+        if (claimBtnEl) {
+          claimBtnEl.disabled = false;
+          claimBtnEl.textContent = 'Ấn vào đây để nhận xu';
+          claimBtnEl.className = 'btn-primary-violet w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white text-center cursor-pointer';
+        }
+      }
+    }
+
+    /* =================================================================
+       SERVER LIST & WORKSPACE NAVIGATION
+       ================================================================= */
+    function getActiveServer() {
+      return appState.servers.find((s) => s.id === appState.activeServerId) || appState.servers[0] || null;
+    }
+
+    function openServerWorkspace(serverId) {
+      closeAllPopovers();
+      appState.activeServerId = serverId;
+      appState.serverWorkspaceOpen = true;
+      appState.activeWorkspaceTab = 'console';
+      appState.currentFolderPath = [];
+      appState.editingFileId = null;
+
+      const scrollArea = document.getElementById('mainScrollArea');
+      if (scrollArea) scrollArea.scrollTop = 0;
+
+      renderServers();
+    }
+
+    function closeServerWorkspace() {
+      closeAllPopovers();
+      appState.serverWorkspaceOpen = false;
+      appState.editingFileId = null;
+      renderServers();
+    }
+
+    function switchWorkspaceServer(serverId) {
+      closeAllPopovers();
+      appState.activeServerId = serverId;
+      appState.currentFolderPath = [];
+      appState.editingFileId = null;
+      renderServers();
+    }
+
+    function switchWorkspaceTab(tabKey) {
+      closeAllPopovers();
+      appState.activeWorkspaceTab = tabKey;
+      if (tabKey !== 'files') {
+        appState.editingFileId = null;
+      }
+
+      ['console', 'files', 'shared', 'settings'].forEach((t) => {
+        const pane = document.getElementById(`ws-tab-${t}`);
+        if (pane) pane.classList.toggle('hidden', t !== tabKey);
+      });
+
+      document.querySelectorAll('.ws-tab-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-ws-tab') === tabKey;
+        btn.className = active
+          ? 'ws-tab-btn py-2 px-1 rounded-xl text-[11.5px] font-bold text-white bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] shadow cursor-pointer'
+          : 'ws-tab-btn py-2 px-1 rounded-xl text-[11.5px] font-semibold text-[#a5a5c7] hover:text-white transition cursor-pointer';
+      });
+
+      renderWorkspace();
+    }
+
+    /* =================================================================
+       CREATE & RENAME SERVER MODALS
+       ================================================================= */
+    function openCreateServerModal(planName, cost, specs) {
+      if (!appState.loggedIn) {
+        showToast('Vui lòng đăng nhập Discord trước!', 'error');
+        return;
+      }
+      appState.selectedPlanForModal = { name: planName, cost, specs };
+      document.getElementById('modalPlanSubtitle').textContent = `Gói ${planName} • Giá ${cost} xu (${specs})`;
+      document.getElementById('modalBalanceCheck').textContent = `${appState.coins} xu / -${cost} xu`;
+      document.getElementById('modalServerName').value = `bot-${planName.toLowerCase()}-${appState.servers.length + 1}`;
+      document.getElementById('createModal').classList.remove('hidden');
+    }
+
+    function closeCreateServerModal() {
+      document.getElementById('createModal').classList.add('hidden');
+    }
+
+    function confirmPurchaseServer(e) {
+      e.preventDefault();
+      const { name: planName, cost, specs } = appState.selectedPlanForModal;
+      const rawName = document.getElementById('modalServerName').value.trim();
+      const runtime = document.getElementById('modalRuntimeSelect').value;
+
+      if (!rawName) {
+        showToast('Vui lòng nhập tên máy chủ!', 'error');
+        return;
+      }
+      if (!/^[a-zA-Z0-9-_# ]+$/.test(rawName)) {
+        showToast('Tên máy chủ không được chứa ký tự đặc biệt!', 'error');
+        return;
+      }
+      if (appState.coins < cost) {
+        showToast(`Bạn cần ${cost} xu để mua gói ${planName} (hiện có ${appState.coins} xu).`, 'error');
+        return;
+      }
+
+      appState.coins -= cost;
+      appState.currentPlan = planName;
+
+      const rtInfo = RUNTIME_VERSIONS[runtime] || RUNTIME_VERSIONS['Node.js'];
+      const entryName = rtInfo.defaultStartup;
+      const durationMap = { New: 24 * 3600, Pro: 7 * 86400, Supper: 30 * 86400 };
+      const newServerId = 'srv_' + Date.now();
+
+      appState.servers.unshift({
+        id: newServerId,
+        name: rawName,
+        plan: planName,
+        specs,
+        runtime,
+        version: rtInfo.versions[0],
+        startupFile: entryName,
+        versionUpdatedNote: 'Phiên bản hiện tại được cập nhật vừa xong',
+        remainingSeconds: durationMap[planName] || 24 * 3600,
+        running: false,
+        cpuUsage: '0.0%',
+        ramUsage: '0 MB',
+        ramLimit: '2 GB',
+        uptimeText: '0d 0h',
+        sharedUsers: [],
+        items: [
+          {
+            id: 'itm_' + Date.now() + '_1',
+            type: 'file',
+            name: entryName,
+            parentPath: '',
+            sizeBytes: 1024,
+            size: '1.0 KB',
+            selected: false,
+            content: `// ${rawName} (${runtime})\nconsole.log("Server ${rawName} is ready!");`,
+            blob: null,
+            archiveEntries: null
+          }
+        ],
+        logs: [`[${getTimeHMS()}] [SYSTEM] Máy chủ "${rawName}" (${runtime}) đã khởi tạo thành công.`]
+      });
+
+      appState.activeServerId = newServerId;
+      appState.transactions.unshift({
+        type: 'Mua gói',
+        detail: `${planName} - ${rawName} (-${cost} xu)`,
+        time: getFormattedNow(),
+        positive: false
+      });
+
+      closeCreateServerModal();
+      navigateTo('servers');
+      openServerWorkspace(newServerId);
+      showToast(`Tạo máy chủ "${rawName}" thành công (-${cost} xu)!`, 'success');
+    }
+
+    function openRenameServerModal(serverId, event) {
+      if (event) event.stopPropagation();
+      const srv = appState.servers.find((s) => s.id === serverId);
+      if (!srv) return;
+      appState.renamingServerId = serverId;
+      const input = document.getElementById('renameServerInputField');
+      input.value = srv.name;
+      document.getElementById('renameServerModal').classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeRenameServerModal() {
+      appState.renamingServerId = null;
+      document.getElementById('renameServerModal').classList.add('hidden');
+    }
+
+    function confirmRenameServer(e) {
+      e.preventDefault();
+      const srv = appState.servers.find((s) => s.id === appState.renamingServerId);
+      const newName = document.getElementById('renameServerInputField').value.trim();
+      if (!srv || !newName) {
+        showToast('Tên máy chủ không được để trống!', 'error');
+        return;
+      }
+      if (!/^[a-zA-Z0-9-_# ]+$/.test(newName)) {
+        showToast('Tên máy chủ không thể chứa ký tự đặc biệt!', 'error');
+        return;
+      }
+      srv.name = newName;
+      closeRenameServerModal();
+      renderAll();
+      showToast(`Đã đổi tên máy chủ thành "${newName}"`, 'success');
+    }
+
+    /* =================================================================
+       TAB 1: CONSOLE ACTIONS & COMMAND INPUT
+       ================================================================= */
+    function controlActiveServer(action) {
+      const srv = getActiveServer();
+      if (!srv) return;
+
+      if (action === 'start') {
+        if (srv.running) {
+          showToast('Máy chủ đang hoạt động (Online)!', 'info');
+          return;
+        }
+        srv.running = true;
+        srv.cpuUsage = '0.7%';
+        srv.ramUsage = '86 MB';
+        srv.uptimeText = '0d 1m';
+        srv.logs.push(`[${getTimeHMS()}] [SYSTEM] Starting ${srv.runtime} (${srv.startupFile})...`);
+        srv.logs.push(`[${getTimeHMS()}] [READY] All modules healthy. Server Online.`);
+        showToast(`Đã khởi động "${srv.name}"`, 'success');
+      } else if (action === 'restart') {
+        srv.running = true;
+        srv.cpuUsage = '0.9%';
+        srv.ramUsage = '92 MB';
+        srv.uptimeText = '0d 0m';
+        srv.logs.push(`[${getTimeHMS()}] [SYSTEM] Restarting container...`);
+        srv.logs.push(`[${getTimeHMS()}] [READY] Service restarted and heartbeat OK.`);
+        showToast(`Đã khởi động lại "${srv.name}"`, 'success');
+      } else if (action === 'stop') {
+        if (!srv.running) {
+          showToast('Máy chủ đang ở trạng thái Offline.', 'info');
+          return;
+        }
+        srv.running = false;
+        srv.cpuUsage = '0.0%';
+        srv.ramUsage = '0 MB';
+        srv.uptimeText = '0d 0h';
+        srv.logs.push(`[${getTimeHMS()}] [SYSTEM] Container stopped by user.`);
+        showToast(`Đã dừng "${srv.name}"`, 'info');
+      }
+
+      renderWorkspace();
+    }
+
+    function runConsoleCommand(e) {
+      e.preventDefault();
+      const srv = getActiveServer();
+      const input = document.getElementById('consoleCommandInput');
+      const cmd = input.value.trim();
+      if (!srv || !cmd) return;
+
+      srv.logs.push(`[${getTimeHMS()}] [MESSAGE] > ${cmd}`);
+      const low = cmd.toLowerCase();
+      if (low === 'help' || low === '!help') {
+        srv.logs.push(`[${getTimeHMS()}] [INFO] Available commands: help, status, stats, ping, reload`);
+      } else if (low === 'ping') {
+        srv.logs.push(`[${getTimeHMS()}] [MESSAGE] Pong! Latency: 18ms`);
+      } else if (low === 'status' || low === 'stats') {
+        srv.logs.push(`[${getTimeHMS()}] [INFO] Status: ${srv.running ? 'Online' : 'Offline'} | CPU: ${srv.cpuUsage} | RAM: ${srv.ramUsage}`);
+      } else {
+        srv.logs.push(`[${getTimeHMS()}] [INFO] Executed "${cmd}" successfully.`);
+      }
+
+      if (srv.logs.length > 50) srv.logs.shift();
+      input.value = '';
+      renderConsoleTab();
+    }
+
+    function clearActiveConsole() {
+      const srv = getActiveServer();
+      if (!srv) return;
+      srv.logs = [];
+      renderConsoleTab();
+    }
+
+    /* =================================================================
+       TAB 2: FILES, FOLDERS, CODE EDITOR, UPLOAD, ZIP/UNZIP, 3-DOT MENU
+       ================================================================= */
+    function getCurrentFolderString() {
+      return appState.currentFolderPath.join('/');
+    }
+
+    function getCurrentFolderItems() {
+      const srv = getActiveServer();
+      if (!srv) return [];
+      const prefix = getCurrentFolderString();
+      return srv.items.filter((item) => (item.parentPath || '') === prefix);
+    }
+
+    function openFolder(folderName) {
+      closeAllPopovers();
+      appState.currentFolderPath.push(folderName);
+      renderFilesTab();
+    }
+
+    function navigateFolderUp() {
+      closeAllPopovers();
+      if (appState.currentFolderPath.length > 0) {
+        appState.currentFolderPath.pop();
+        renderFilesTab();
+      }
+    }
+
+    /* + New File Modal (IMG_0983) */
+    function openNewFileModal() {
+      closeAllPopovers();
+      const input = document.getElementById('newFileModalInput');
+      input.value = '';
+      document.getElementById('newFileModal').classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeNewFileModal() {
+      document.getElementById('newFileModal').classList.add('hidden');
+    }
+
+    function confirmCreateNewFile(e) {
+      e.preventDefault();
+      const srv = getActiveServer();
+      const fileName = document.getElementById('newFileModalInput').value.trim();
+      if (!srv || !fileName) {
+        showToast('Vui lòng nhập tên file (vd: example.js)!', 'error');
+        return;
+      }
+
+      const prefix = getCurrentFolderString();
+      const newId = 'itm_' + Date.now();
+      const defaultSnippet = fileName.endsWith('.py')
+        ? `# ${fileName}\nprint("Hello from Bot-Hosting!")\n`
+        : fileName.endsWith('.php')
+          ? `<?php\necho "Hello from Bot-Hosting!";\n?>`
+          : fileName.endsWith('.html')
+            ? `<!DOCTYPE html>\n<html>\n<body><h1>Hello Bot-Hosting</h1></body>\n</html>`
+            : `// ${fileName}\nconsole.log("Hello from Bot-Hosting!");\n`;
+
+      srv.items.push({
+        id: newId,
+        type: 'file',
+        name: fileName,
+        parentPath: prefix,
+        sizeBytes: defaultSnippet.length,
+        size: `${defaultSnippet.length} B`,
+        selected: false,
+        content: defaultSnippet,
+        blob: null,
+        archiveEntries: null
+      });
+
+      closeNewFileModal();
+      openCodeEditor(newId);
+      showToast(`Đã tạo tệp "${fileName}"`, 'success');
+    }
+
+    /* + New Folder Modal */
+    function openNewFolderModal() {
+      closeAllPopovers();
+      const input = document.getElementById('newFolderModalInput');
+      input.value = '';
+      document.getElementById('newFolderModal').classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeNewFolderModal() {
+      document.getElementById('newFolderModal').classList.add('hidden');
+    }
+
+    function confirmCreateNewFolder(e) {
+      e.preventDefault();
+      const srv = getActiveServer();
+      const folderName = document.getElementById('newFolderModalInput').value.trim();
+      if (!srv || !folderName) {
+        showToast('Vui lòng nhập tên thư mục!', 'error');
+        return;
+      }
+      srv.items.unshift({
+        id: 'itm_fld_' + Date.now(),
+        type: 'folder',
+        name: folderName,
+        parentPath: getCurrentFolderString(),
+        fileCount: 0,
+        selected: false
+      });
+      closeNewFolderModal();
+      renderFilesTab();
+      showToast(`Đã tạo thư mục "${folderName}"`, 'success');
+    }
+
+    /* Real File Upload */
+    function formatFileSize(bytes) {
+      if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function handleRealFileUpload(event) {
+      const srv = getActiveServer();
+      const input = event.target;
+      if (!srv || !input.files || input.files.length === 0) return;
+
+      const filesArr = Array.from(input.files);
+      const prefix = getCurrentFolderString();
+      let done = 0;
+
+      filesArr.forEach((fileObj, idx) => {
+        const isZip = fileObj.name.toLowerCase().endsWith('.zip');
+        const reader = new FileReader();
+        reader.onload = () => {
+          const textContent = typeof reader.result === 'string' ? reader.result : '';
+          srv.items.push({
+            id: 'itm_up_' + Date.now() + '_' + idx,
+            type: 'file',
+            name: fileObj.name,
+            parentPath: prefix,
+            sizeBytes: fileObj.size,
+            size: formatFileSize(fileObj.size),
+            selected: false,
+            content: textContent,
+            blob: fileObj,
+            archiveEntries: isZip
+              ? [{ name: fileObj.name.replace(/\.zip$/i, '') + '_extracted.txt', sizeBytes: 256, size: '256 B', content: `Extracted from ${fileObj.name}\n` }]
+              : null
+          });
+          done++;
+          if (done === filesArr.length) {
+            input.value = '';
+            renderFilesTab();
+            showToast(`Đã tải lên ${filesArr.length} tệp tin!`, 'success');
+          }
+        };
+        reader.onerror = () => {
+          srv.items.push({
+            id: 'itm_up_' + Date.now() + '_' + idx,
+            type: 'file',
+            name: fileObj.name,
+            parentPath: prefix,
+            sizeBytes: fileObj.size,
+            size: formatFileSize(fileObj.size),
+            selected: false,
+            content: '',
+            blob: fileObj,
+            archiveEntries: null
+          });
+          done++;
+          if (done === filesArr.length) {
+            input.value = '';
+            renderFilesTab();
+            showToast(`Đã tải lên ${filesArr.length} tệp tin!`, 'success');
+          }
+        };
+        reader.readAsText(fileObj);
+      });
+    }
+
+    /* Code Editor (IMG_0982) */
+    function openCodeEditor(itemId) {
+      const srv = getActiveServer();
+      if (!srv) return;
+      const item = srv.items.find((i) => i.id === itemId && i.type === 'file');
+      if (!item) return;
+
+      if (item.name.toLowerCase().endsWith('.zip')) {
+        showToast('Tệp .zip là tệp nén — bấm ⋮ để Giải nén hoặc Tải về!', 'info');
+        return;
+      }
+
+      closeAllPopovers();
+      appState.editingFileId = item.id;
+
+      const folderStr = getCurrentFolderString();
+      document.getElementById('editorDirPrefix').textContent = folderStr
+        ? `/home/container/${folderStr}/`
+        : '/home/container/';
+      document.getElementById('editorFileNameLabel').textContent = item.name;
+
+      const ext = item.name.includes('.') ? item.name.split('.').pop().toUpperCase() : 'TXT';
+      document.getElementById('editorLangBadge').textContent = ext;
+
+      const textarea = document.getElementById('codeEditorTextarea');
+      textarea.value = item.content || '';
+      syncEditorLineNumbers();
+
+      document.getElementById('fileManagerBrowserView').classList.add('hidden');
+      document.getElementById('floatingBulkBar').classList.add('hidden');
+      document.getElementById('fileCodeEditorView').classList.remove('hidden');
+    }
+
+    function closeCodeEditor() {
+      appState.editingFileId = null;
+      document.getElementById('fileCodeEditorView').classList.add('hidden');
+      document.getElementById('fileManagerBrowserView').classList.remove('hidden');
+      renderFilesTab();
+    }
+
+    function syncEditorLineNumbers() {
+      const textarea = document.getElementById('codeEditorTextarea');
+      const gutter = document.getElementById('codeEditorGutter');
+      const lines = Math.max(18, textarea.value.split('\n').length);
+      let nums = '';
+      for (let i = 1; i <= lines; i++) {
+        nums += i + '\n';
+      }
+      gutter.textContent = nums;
+    }
+
+    function syncEditorScroll() {
+      const textarea = document.getElementById('codeEditorTextarea');
+      const gutter = document.getElementById('codeEditorGutter');
+      gutter.scrollTop = textarea.scrollTop;
+    }
+
+    function saveCodeEditorContent() {
+      const srv = getActiveServer();
+      if (!srv || !appState.editingFileId) return;
+      const item = srv.items.find((i) => i.id === appState.editingFileId);
+      if (!item) return;
+
+      const updatedText = document.getElementById('codeEditorTextarea').value;
+      item.content = updatedText;
+      item.sizeBytes = new TextEncoder().encode(updatedText).length;
+      item.size = formatFileSize(item.sizeBytes);
+      item.blob = null;
+
+      srv.logs.push(`[${getTimeHMS()}] [INFO] Saved file "${item.name}" (${item.size}).`);
+      showToast(`Đã lưu tệp "${item.name}" thành công!`, 'success');
+    }
+
+    /* Checkboxes & Multi-Select Floating Bar (IMG_0981) */
+    function toggleFileSelection(itemId, checked) {
+      const srv = getActiveServer();
+      if (!srv) return;
+      const target = srv.items.find((i) => i.id === itemId);
+      if (target) target.selected = checked;
+      renderFilesTab();
+    }
+
+    function toggleSelectAllFiles(checked) {
+      const currentItems = getCurrentFolderItems();
+      currentItems.forEach((i) => {
+        i.selected = checked;
+      });
+      renderFilesTab();
+    }
+
+    function zipSelectedFiles() {
+      const srv = getActiveServer();
+      if (!srv) return;
+      const chosen = getCurrentFolderItems().filter((i) => i.selected);
+      if (chosen.length === 0) {
+        showToast('Hãy tích chọn ít nhất 1 mục để gộp .zip!', 'error');
+        return;
+      }
+
+      const zipName = `archive_${chosen.length}_items.zip`;
+      const entries = chosen.map((item) => ({
+        name: item.type === 'folder' ? `${item.name}/readme.txt` : item.name,
+        sizeBytes: item.sizeBytes || 512,
+        size: item.size || '512 B',
+        content: item.content || `// Archive entry: ${item.name}\n`
+      }));
+
+      const zipBlob = buildValidZipBlob(entries);
+      srv.items.push({
+        id: 'itm_zip_' + Date.now(),
+        type: 'file',
+        name: zipName,
+        parentPath: getCurrentFolderString(),
+        sizeBytes: zipBlob.size,
+        size: formatFileSize(zipBlob.size),
+        selected: false,
+        content: '',
+        blob: zipBlob,
+        archiveEntries: entries
+      });
+
+      srv.items.forEach((i) => { i.selected = false; });
+      renderFilesTab();
+      showToast(`Đã gộp ${chosen.length} mục thành ${zipName}`, 'success');
+    }
+
+    function moveSelectedFiles() {
+      const srv = getActiveServer();
+      if (!srv) return;
+      const chosen = getCurrentFolderItems().filter((i) => i.selected);
+      if (chosen.length === 0) return;
+
+      const folders = getCurrentFolderItems().filter((i) => i.type === 'folder' && !i.selected);
+      if (folders.length > 0) {
+        const dest = folders[0];
+        const newParent = getCurrentFolderString() ? `${getCurrentFolderString()}/${dest.name}` : dest.name;
+        chosen.forEach((item) => {
+          item.parentPath = newParent;
+          item.selected = false;
+        });
+        dest.fileCount = (dest.fileCount || 0) + chosen.length;
+        renderFilesTab();
+        showToast(`Đã di chuyển ${chosen.length} mục vào /${dest.name}`, 'success');
+      } else if (appState.currentFolderPath.length > 0) {
+        const parentUp = appState.currentFolderPath.slice(0, -1).join('/');
+        chosen.forEach((item) => {
+          item.parentPath = parentUp;
+          item.selected = false;
+        });
+        renderFilesTab();
+        showToast(`Đã di chuyển ${chosen.length} mục ra thư mục cha`, 'success');
+      } else {
+        chosen.forEach((item) => { item.selected = false; });
+        renderFilesTab();
+        showToast('Tạo thư mục mới (+ New Folder) để di chuyển tệp vào!', 'info');
+      }
+    }
+
+    function deleteSelectedFiles() {
+      const srv = getActiveServer();
+      if (!srv) return;
+      const currentIds = new Set(getCurrentFolderItems().filter((i) => i.selected).map((i) => i.id));
+      if (currentIds.size === 0) return;
+
+      srv.items = srv.items.filter((i) => !currentIds.has(i.id));
+      closeFilePopover();
+      renderFilesTab();
+      showToast(`Đã xoá ${currentIds.size} mục đã chọn`, 'info');
+    }
+
+    /* 3-Dot Menu Actions (IMG_0980) */
+    function toggleFileMenu(event, itemId) {
+      event.stopPropagation();
+      const popover = document.getElementById('floatingFileMenu');
+      const shell = document.getElementById('appShell');
+      const srv = getActiveServer();
+      if (!popover || !shell || !srv) return;
+
+      if (appState.openMenuItemId === itemId && !popover.classList.contains('hidden')) {
+        closeFilePopover();
+        return;
+      }
+
+      const item = srv.items.find((i) => i.id === itemId);
+      if (!item) return;
+
+      appState.openMenuItemId = itemId;
+
+      const extractBtn = document.getElementById('menuExtractBtn');
+      const isZip = item.name.toLowerCase().endsWith('.zip');
+      if (extractBtn) extractBtn.classList.toggle('opacity-45', !isZip);
+
+      popover.classList.remove('hidden');
+
+      const btnRect = event.currentTarget.getBoundingClientRect();
+      const shellRect = shell.getBoundingClientRect();
+      const menuHeight = popover.offsetHeight || 205;
+      const menuWidth = popover.offsetWidth || 208;
+
+      let topPos = btnRect.bottom - shellRect.top + 4;
+      if (topPos + menuHeight > shellRect.height - 16) {
+        topPos = Math.max(12, btnRect.top - shellRect.top - menuHeight - 4);
+      }
+      let leftPos = btnRect.right - shellRect.left - menuWidth;
+      if (leftPos < 12) leftPos = 12;
+
+      popover.style.top = `${topPos}px`;
+      popover.style.left = `${leftPos}px`;
+    }
+
+    function closeFilePopover() {
+      appState.openMenuItemId = null;
+      const popover = document.getElementById('floatingFileMenu');
+      if (popover) popover.classList.add('hidden');
+    }
+
+    function getTargetMenuItem() {
+      const srv = getActiveServer();
+      if (!srv || !appState.openMenuItemId) return null;
+      return srv.items.find((i) => i.id === appState.openMenuItemId) || null;
+    }
+
+    function openRenameFileModal() {
+      const item = getTargetMenuItem();
+      if (!item) return;
+      appState.renamingItemId = item.id;
+      closeFilePopover();
+      const input = document.getElementById('renameInputField');
+      input.value = item.name;
+      document.getElementById('renameFileModal').classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeRenameModal() {
+      appState.renamingItemId = null;
+      document.getElementById('renameFileModal').classList.add('hidden');
+    }
+
+    function confirmRenameFile(e) {
+      e.preventDefault();
+      const srv = getActiveServer();
+      if (!srv || !appState.renamingItemId) return;
+      const item = srv.items.find((i) => i.id === appState.renamingItemId);
+      const newName = document.getElementById('renameInputField').value.trim();
+      if (!item || !newName) {
+        showToast('Tên không được để trống!', 'error');
+        return;
+      }
+      item.name = newName;
+      closeRenameModal();
+      renderFilesTab();
+      showToast(`Đã đổi tên thành ${newName}`, 'success');
+    }
+
+    function downloadSingleFile() {
+      const item = getTargetMenuItem();
+      closeFilePopover();
+      if (!item) return;
+
+      let downloadBlob = item.blob;
+      let downloadName = item.name;
+
+      if (!downloadBlob) {
+        if (item.type === 'folder') {
+          downloadBlob = buildValidZipBlob([{ name: `${item.name}/info.txt`, content: `Folder ${item.name}` }]);
+          downloadName = `${item.name}.zip`;
+        } else if (item.name.toLowerCase().endsWith('.zip')) {
+          downloadBlob = buildValidZipBlob(item.archiveEntries || [{ name: 'readme.txt', content: `Archive ${item.name}` }]);
+        } else {
+          downloadBlob = new Blob([item.content || `// ${item.name}`], { type: 'text/plain;charset=utf-8' });
+        }
+      }
+
+      const url = URL.createObjectURL(downloadBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = downloadName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Đang tải "${downloadName}"`, 'success');
+    }
+
+    function zipFromFileMenu() {
+      const srv = getActiveServer();
+      const item = getTargetMenuItem();
+      closeFilePopover();
+      if (!srv || !item) return;
+
+      const selected = getCurrentFolderItems().filter((i) => i.selected);
+      const targets = selected.length > 0 ? selected : [item];
+      const zipName = targets.length > 1
+        ? `bundle_${targets.length}_items.zip`
+        : `${item.name.replace(/\.[^/.]+$/, '')}.zip`;
+
+      const entries = targets.map((t) => ({
+        name: t.type === 'folder' ? `${t.name}/index.js` : t.name,
+        sizeBytes: t.sizeBytes || 512,
+        size: t.size || '512 B',
+        content: t.content || `// ${t.name}\n`
+      }));
+
+      const zipBlob = buildValidZipBlob(entries);
+      srv.items.push({
+        id: 'itm_zip_' + Date.now(),
+        type: 'file',
+        name: zipName,
+        parentPath: getCurrentFolderString(),
+        sizeBytes: zipBlob.size,
+        size: formatFileSize(zipBlob.size),
+        selected: false,
+        content: '',
+        blob: zipBlob,
+        archiveEntries: entries
+      });
+
+      srv.items.forEach((i) => { i.selected = false; });
+      renderFilesTab();
+      showToast(`Đã tạo tệp nén ${zipName}`, 'success');
+    }
+
+    function extractZipFile() {
+      const srv = getActiveServer();
+      const item = getTargetMenuItem();
+      closeFilePopover();
+      if (!srv || !item) return;
+
+      if (!item.name.toLowerCase().endsWith('.zip')) {
+        showToast('Chỉ hỗ trợ giải nén tệp định dạng .zip!', 'error');
+        return;
+      }
+
+      const extracted = item.archiveEntries && item.archiveEntries.length > 0
+        ? item.archiveEntries
+        : [{
+            name: `${item.name.replace(/\.zip$/i, '')}_unpacked.js`,
+            sizeBytes: 640,
+            size: '640 B',
+            content: `// Extracted from ${item.name}\nconsole.log("Unzipped successfully!");\n`
+          }];
+
+      extracted.forEach((entry, idx) => {
+        srv.items.push({
+          id: 'itm_ext_' + Date.now() + '_' + idx,
+          type: 'file',
+          name: entry.name.split('/').pop(),
+          parentPath: getCurrentFolderString(),
+          sizeBytes: entry.sizeBytes || 512,
+          size: entry.size || '512 B',
+          selected: false,
+          content: entry.content || '',
+          blob: null,
+          archiveEntries: null
+        });
+      });
+
+      renderFilesTab();
+      showToast(`Đã giải nén ${extracted.length} tệp từ ${item.name}`, 'success');
+    }
+
+    function deleteSingleFile() {
+      const srv = getActiveServer();
+      const item = getTargetMenuItem();
+      closeFilePopover();
+      if (!srv || !item) return;
+
+      srv.items = srv.items.filter((i) => i.id !== item.id);
+      renderFilesTab();
+      showToast(`Đã xoá "${item.name}"`, 'info');
+    }
+
+    /* Real PKZip Builder */
+    function buildValidZipBlob(entries) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      entries.forEach((entry) => {
+        const nameBytes = encoder.encode(entry.name);
+        const dataBytes = encoder.encode(entry.content || '');
+        const crc = computeCrc32(dataBytes);
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, dataBytes);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + dataBytes.length;
+      });
+
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+    }
+
+    function computeCrc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i];
+        for (let j = 0; j < 8; j++) {
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+        }
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    /* =================================================================
+       TAB 3: SHARED USERS & SELECT PERMISSIONS MODAL (IMG_0984, IMG_0985)
+       ================================================================= */
+    function openPermissionsModal() {
+      document.getElementById('permissionsModal').classList.remove('hidden');
+    }
+
+    function closePermissionsModal() {
+      document.getElementById('permissionsModal').classList.add('hidden');
+    }
+
+    function toggleAllConsolePerms(checked) {
+      document.querySelectorAll('.perm-check[data-group="Console"]').forEach((cb) => {
+        cb.checked = checked;
+      });
+    }
+
+    function toggleGroupPerms(groupName, checked) {
+      document.querySelectorAll(`.perm-check[data-group="${groupName}"]`).forEach((cb) => {
+        cb.checked = checked;
+      });
+    }
+
+    function getSelectedPermissionGroups() {
+      const groups = new Set();
+      document.querySelectorAll('.perm-check:checked').forEach((cb) => {
+        groups.add(cb.getAttribute('data-group'));
+      });
+      return Array.from(groups);
+    }
+
+    function confirmPermissionsAndAdd() {
+      const groups = getSelectedPermissionGroups();
+      document.getElementById('selectedPermsSummary').textContent = groups.length > 0
+        ? `Quyền đã chọn: ${groups.join(', ')}`
+        : 'Quyền Sử Dụng (Permissions)';
+      closePermissionsModal();
+      addSharedUser();
+    }
+
+    function addSharedUser() {
+      const srv = getActiveServer();
+      const input = document.getElementById('shareUserEmailInput');
+      const rawVal = input.value.trim();
+      if (!srv) return;
+
+      if (!rawVal) {
+        showToast('Vui lòng nhập Email hoặc tên Discord người cần chia sẻ!', 'error');
+        return;
+      }
+
+      const groups = getSelectedPermissionGroups();
+      if (groups.length === 0) {
+        showToast('Hãy chọn ít nhất 1 quyền sử dụng!', 'error');
+        return;
+      }
+
+      const displayName = rawVal.includes('@') ? rawVal.split('@')[0] : rawVal;
+      srv.sharedUsers.push({
+        id: 'su_' + Date.now(),
+        name: displayName,
+        avatarType: srv.sharedUsers.length % 2 === 0 ? 'discord' : 'girl',
+        perms: groups
+      });
+
+      input.value = '';
+      renderSharedTab();
+      showToast(`Đã chia sẻ quyền truy cập cho "${displayName}"`, 'success');
+    }
+
+    function removeSharedUser(userId) {
+      const srv = getActiveServer();
+      if (!srv) return;
+      srv.sharedUsers = srv.sharedUsers.filter((u) => u.id !== userId);
+      renderSharedTab();
+      showToast('Đã xoá người dùng khỏi danh sách chia sẻ', 'info');
+    }
+
+    /* =================================================================
+       TAB 4: SETTINGS (RENAME SERVER & RUNTIME VERSION - IMG_0986)
+       ================================================================= */
+    function onSettingsRuntimeChange(runtimeVal) {
+      const info = RUNTIME_VERSIONS[runtimeVal] || RUNTIME_VERSIONS['Node.js'];
+      const verSelect = document.getElementById('settingsVersionSelect');
+      verSelect.innerHTML = info.versions.map((v) => `<option value="${v}">${v}</option>`).join('');
+      document.getElementById('settingsStartupFileInput').value = info.defaultStartup;
+    }
+
+    function saveSettingsServerName() {
+      const srv = getActiveServer();
+      if (!srv) return;
+      const newName = document.getElementById('settingsNewServerName').value.trim();
+      if (!newName) {
+        showToast('Vui lòng nhập tên máy chủ mới!', 'error');
+        return;
+      }
+      if (!/^[a-zA-Z0-9-_]+$/.test(newName)) {
+        showToast('Tên máy chủ không thể chứa ký tự đặc biệt hoặc khoảng trắng!', 'error');
+        return;
+      }
+      srv.name = newName;
+      srv.logs.push(`[${getTimeHMS()}] [SYSTEM] Server renamed to "${newName}".`);
+      renderAll();
+      showToast(`Đã lưu tên máy chủ: "${newName}"`, 'success');
+    }
+
+    function saveSettingsRuntimeConfig() {
+      const srv = getActiveServer();
+      if (!srv) return;
+      const runtimeVal = document.getElementById('settingsRuntimeSelect').value;
+      const versionVal = document.getElementById('settingsVersionSelect').value;
+      const startupVal = document.getElementById('settingsStartupFileInput').value.trim() || 'index.js';
+
+      srv.runtime = runtimeVal;
+      srv.version = versionVal;
+      srv.startupFile = startupVal;
+      srv.versionUpdatedNote = 'Phiên bản hiện tại được cập nhật vừa xong';
+      srv.logs.push(`[${getTimeHMS()}] [SYSTEM] Updated runtime to ${versionVal} (Startup: ${startupVal}).`);
+
+      renderSettingsTab();
+      showToast(`Đã cập nhật ${versionVal} (${startupVal})`, 'success');
+    }
+
+    /* =================================================================
+       RENDER FUNCTIONS
+       ================================================================= */
+    function renderAll() {
+      document.getElementById('discordPillName').textContent = appState.loggedIn ? appState.username : 'Đăng nhập';
+      document.getElementById('dropdownUserLabel').textContent = appState.username;
+      document.getElementById('dropdownCoinLabel').textContent = appState.coins;
+      document.getElementById('dropdownAuthBtn').innerHTML = appState.loggedIn
+        ? '<span>🚪</span><span>Đăng xuất Discord</span>'
+        : '<span>🔑</span><span>Đăng nhập Discord (+10 xu)</span>';
+
+      document.getElementById('statCoinsValue').textContent = appState.coins;
+      const coinPageBal = document.getElementById('coinPageBalance');
+      if (coinPageBal) coinPageBal.textContent = appState.coins;
+
+      document.getElementById('statServerCount').textContent = appState.servers.length;
+      document.getElementById('statCurrentPlan').textContent = appState.loggedIn ? appState.currentPlan : 'Chưa có';
+
+      const settingsName = document.getElementById('settingsUserName');
+      const settingsState = document.getElementById('settingsAuthState');
+      const settingsBtn = document.getElementById('settingsAuthBtn');
+      if (settingsName) settingsName.textContent = appState.username;
+      if (settingsState) {
+        settingsState.textContent = appState.loggedIn ? '● Đã kết nối Discord OAuth2' : '● Chưa đăng nhập Discord';
+        settingsState.className = appState.loggedIn ? 'text-xs text-[#10b981] font-semibold' : 'text-xs text-red-400 font-semibold';
+      }
+      if (settingsBtn) {
+        settingsBtn.textContent = appState.loggedIn ? 'Đăng xuất khỏi Discord' : 'Đăng nhập lại bằng Discord (+10 xu)';
+      }
+
+      const claimTextEl = document.getElementById('dailyClaimCountText');
+      const capBannerEl = document.getElementById('dailyCapBanner');
+      const isCapped = appState.dailyEarned >= appState.dailyLimit || appState.coinTaskState === 'capped';
+      if (claimTextEl) claimTextEl.textContent = `${appState.dailyEarned} / ${appState.dailyLimit} xu hôm nay`;
+      if (capBannerEl) capBannerEl.classList.toggle('hidden', !isCapped);
+
+      updateDailyCoinTimerUI();
+      renderServers();
+      renderTransactions('fullTxBody');
+    }
+
+    function renderServers() {
+      const overviewEl = document.getElementById('serverListOverview');
+      const fullListEl = document.getElementById('fullServerList');
+      const workspaceEl = document.getElementById('serverWorkspaceView');
+      if (!overviewEl || !fullListEl || !workspaceEl) return;
+
+      if (appState.serverWorkspaceOpen && getActiveServer()) {
+        overviewEl.classList.add('hidden');
+        workspaceEl.classList.remove('hidden');
+        renderWorkspace();
+        return;
+      }
+
+      overviewEl.classList.remove('hidden');
+      workspaceEl.classList.add('hidden');
+      document.getElementById('floatingBulkBar').classList.add('hidden');
+
+      if (appState.servers.length === 0) {
+        fullListEl.innerHTML = `
+          <div class="panel-card rounded-2xl border border-dashed border-[#343466] p-5 text-center space-y-2.5">
+            <div class="w-10 h-10 mx-auto rounded-xl bg-[#191930] text-[#8b5cf6] flex items-center justify-center text-lg font-bold">+</div>
+            <div class="text-xs font-bold text-white">Bạn chưa có máy chủ nào!</div>
+            <p class="text-[11px] text-[#8e8eb2]">Hãy tạo máy chủ hoặc chọn gói hosting để bắt đầu chạy bot ngay.</p>
+            <button type="button" onclick="openCreateServerModal('New', 5, '20% CPU • 40MB RAM • 1GB SSD')" class="btn-primary-violet px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer">
+              + Tạo máy chủ ngay
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      fullListEl.innerHTML = appState.servers.map((srv) => {
+        const remainingStr = formatServerRemainingTime(srv.remainingSeconds);
+        return `
+          <div class="panel-card rounded-2xl p-3 border border-[#252542] hover:border-[#6366f1]/70 transition flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <div class="w-10 h-10 rounded-xl bg-[#1a1638] border border-[#5b46b5]/60 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(139,92,246,0.28)]">
+                <svg class="w-5 h-5 text-[#8b5cf6]" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="3" y="3" width="18" height="4.8" rx="1.4"/>
+                  <rect x="3" y="9.6" width="18" height="4.8" rx="1.4"/>
+                  <rect x="3" y="16.2" width="18" height="4.8" rx="1.4"/>
+                  <circle cx="6.2" cy="5.4" r="0.9" fill="#131324"/>
+                  <circle cx="6.2" cy="12" r="0.9" fill="#131324"/>
+                  <circle cx="6.2" cy="18.6" r="0.9" fill="#131324"/>
+                </svg>
+              </div>
+
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-extrabold text-white truncate">${srv.name}</span>
+                  <button
+                    type="button"
+                    onclick="openRenameServerModal('${srv.id}', event)"
+                    title="Đổi tên máy chủ"
+                    class="text-[#8b5cf6] hover:text-white p-0.5 shrink-0 transition cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-1 text-[10.5px] text-[#a5a5c7] truncate">
+                  <svg class="w-3.5 h-3.5 text-[#8b5cf6] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                    <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
+                  </svg>
+                  <span class="shrink-0">Thời gian còn lại:</span>
+                  <strong id="srv_time_${srv.id}" class="text-[#8b5cf6] font-bold truncate">${remainingStr}</strong>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="openServerWorkspace('${srv.id}')"
+              class="btn-primary-violet px-3 py-2 rounded-xl text-[11px] font-extrabold text-white shrink-0 inline-flex items-center gap-1 cursor-pointer"
+            >
+              <span>Xem</span>
+              <span>→</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderWorkspace() {
+      const srv = getActiveServer();
+      if (!srv) return;
+
+      const switcher = document.getElementById('workspaceServerSwitcher');
+      if (switcher) {
+        switcher.innerHTML = appState.servers
+          .map((s) => `<option value="${s.id}" ${s.id === srv.id ? 'selected' : ''}>${s.name}</option>`)
+          .join('');
+      }
+
+      if (appState.activeWorkspaceTab !== 'files') {
+        document.getElementById('floatingBulkBar').classList.add('hidden');
+      }
+
+      renderConsoleTab();
+      renderFilesTab();
+      renderSharedTab();
+      renderSettingsTab();
+    }
+
+    function renderConsoleTab() {
+      const srv = getActiveServer();
+      if (!srv) return;
+
+      document.getElementById('consoleServerTitle').textContent = srv.name;
+      document.getElementById('metricStatusText').textContent = srv.running ? 'Online' : 'Offline';
+      document.getElementById('metricStatusText').className = srv.running
+        ? 'text-xs font-extrabold text-[#10b981]'
+        : 'text-xs font-extrabold text-[#ef4444]';
+
+      const dotEl = document.getElementById('metricStatusDot');
+      const boxEl = document.getElementById('metricStatusIconBox');
+      if (srv.running) {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]';
+        boxEl.className = 'w-9 h-9 rounded-xl bg-[#10b981]/15 border border-[#10b981]/35 flex items-center justify-center shrink-0';
+      } else {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-[#ef4444] shadow-[0_0_8px_#ef4444]';
+        boxEl.className = 'w-9 h-9 rounded-xl bg-[#ef4444]/15 border border-[#ef4444]/35 flex items-center justify-center shrink-0';
+      }
+
+      document.getElementById('metricCpuText').textContent = srv.cpuUsage;
+      document.getElementById('metricRamText').innerHTML = `${srv.ramUsage} <span class="text-[10px] font-medium text-[#8e8eb2]">/ ${srv.ramLimit}</span>`;
+      document.getElementById('metricUptimeText').textContent = srv.uptimeText;
+
+      const consoleEl = document.getElementById('runnerConsoleOutput');
+      consoleEl.innerHTML = srv.logs.map((line) => {
+        const formatted = line
+          .replace(/^(\[\d{2}:\d{2}:\d{2}\])/, '<span class="text-[#64748b]">$1</span>')
+          .replace('[MESSAGE]', '<span class="text-[#c084fc] font-semibold">[MESSAGE]</span>')
+          .replace('[SYSTEM]', '<span class="text-[#a855f7] font-semibold">[SYSTEM]</span>')
+          .replace('[INFO]', '<span class="text-[#38bdf8] font-semibold">[INFO]</span>')
+          .replace('[READY]', '<span class="text-[#34d399] font-semibold">[READY]</span>')
+          .replace('[DATABASE]', '<span class="text-[#2dd4bf] font-semibold">[DATABASE]</span>')
+          .replace('Error:', '<span class="text-[#f87171] font-semibold">Error:</span>');
+        return `<div>${formatted}</div>`;
+      }).join('');
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    function getFileBadgeHtml(item) {
+      if (item.type === 'folder') {
+        return `<span class="w-7 h-7 rounded-lg bg-[#6366f1]/20 border border-[#6366f1]/35 text-[#8b5cf6] flex items-center justify-center text-sm shrink-0">📁</span>`;
+      }
+      const lower = item.name.toLowerCase();
+      if (lower.endsWith('.js')) {
+        return `<span class="mono w-7 h-7 rounded-lg bg-[#f59e0b]/20 border border-[#f59e0b]/40 text-[#fbbf24] flex items-center justify-center text-[9.5px] font-extrabold shrink-0">JS</span>`;
+      }
+      if (lower.endsWith('.json')) {
+        return `<span class="mono w-7 h-7 rounded-lg bg-[#10b981]/20 border border-[#10b981]/40 text-[#34d399] flex items-center justify-center text-[8.5px] font-extrabold shrink-0">{ }</span>`;
+      }
+      if (lower.endsWith('.py')) {
+        return `<span class="mono w-7 h-7 rounded-lg bg-[#3b82f6]/20 border border-[#3b82f6]/40 text-[#60a5fa] flex items-center justify-center text-[9.5px] font-extrabold shrink-0">PY</span>`;
+      }
+      if (lower.endsWith('.php')) {
+        return `<span class="mono w-7 h-7 rounded-lg bg-[#8b5cf6]/20 border border-[#8b5cf6]/40 text-[#c4b5fd] flex items-center justify-center text-[9px] font-extrabold shrink-0">PHP</span>`;
+      }
+      if (lower.endsWith('.zip')) {
+        return `<span class="w-7 h-7 rounded-lg bg-[#ec4899]/20 border border-[#ec4899]/40 text-[#f472b6] flex items-center justify-center text-xs shrink-0">📦</span>`;
+      }
+      return `<span class="mono w-7 h-7 rounded-lg bg-[#6366f1]/20 border border-[#6366f1]/35 text-[#a5b4fc] flex items-center justify-center text-[9.5px] font-bold shrink-0">≡</span>`;
+    }
+
+    function renderFilesTab() {
+      const srv = getActiveServer();
+      if (!srv) return;
+
+      const folderStr = getCurrentFolderString();
+      document.getElementById('currentPathLabel').textContent = folderStr
+        ? `/home/container/${folderStr}`
+        : '/home/container';
+      document.getElementById('folderBackBtn').classList.toggle('hidden', appState.currentFolderPath.length === 0);
+
+      const items = getCurrentFolderItems();
+      document.getElementById('fileCountBadge').textContent = items.length;
+
+      const selectedCount = items.filter((i) => i.selected).length;
+      document.getElementById('selectAllLabelText').textContent = `Select All (${selectedCount} selected)`;
+
+      const selectAllCb = document.getElementById('selectAllFilesCheckbox');
+      selectAllCb.checked = items.length > 0 && selectedCount === items.length;
+      selectAllCb.indeterminate = selectedCount > 0 && selectedCount < items.length;
+
+      const bulkBar = document.getElementById('floatingBulkBar');
+      const showBulk = appState.serverWorkspaceOpen && appState.activeWorkspaceTab === 'files' && !appState.editingFileId && selectedCount > 0;
+      bulkBar.classList.toggle('hidden', !showBulk);
+
+      const listEl = document.getElementById('runnerFileList');
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-6 text-[11px] text-[#8e8eb2] bg-[#0b0b14] border border-dashed border-[#252542] rounded-xl">Thư mục trống. Bấm <strong>+ New File</strong> hoặc <strong>Upload</strong> để thêm tệp.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map((item) => {
+        const metaText = item.type === 'folder' ? `${item.fileCount || 0} files` : item.size;
+        const rowClickAttr = item.type === 'folder'
+          ? `onclick="openFolder('${item.name}')"`
+          : `onclick="openCodeEditor('${item.id}')"`;
+
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border transition ${item.selected ? 'bg-[#1d1b38] border-[#6366f1]/80' : 'bg-[#0f0f1e] border-[#22223d] hover:border-[#383866]'}">
+            <input
+              type="checkbox"
+              ${item.selected ? 'checked' : ''}
+              onclick="event.stopPropagation()"
+              onchange="toggleFileSelection('${item.id}', this.checked)"
+              class="w-3.5 h-3.5 rounded accent-[#6366f1] shrink-0 cursor-pointer"
+            />
+
+            <div ${rowClickAttr} class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+              ${getFileBadgeHtml(item)}
+              <span class="mono text-[11.5px] font-medium text-white truncate">${item.name}</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="mono text-[10px] text-[#8e8eb2]">${metaText}</span>
+              <button
+                type="button"
+                onclick="toggleFileMenu(event, '${item.id}')"
+                aria-label="Tuỳ chọn ${item.name}"
+                class="w-7 h-7 rounded-lg bg-[#191930] hover:bg-[#28284a] border border-[#2f2f57] text-[#c7d2fe] hover:text-white flex items-center justify-center text-sm font-bold leading-none transition cursor-pointer"
+              >
+                ⋮
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSharedTab() {
+      const srv = getActiveServer();
+      const listEl = document.getElementById('sharedUsersList');
+      if (!srv || !listEl) return;
+
+      if (srv.sharedUsers.length === 0) {
+        listEl.innerHTML = `<div class="panel-card rounded-2xl p-4 text-center text-[11px] text-[#8e8eb2]">Chưa có người dùng nào được chia sẻ quyền truy cập máy chủ này.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = srv.sharedUsers.map((u) => {
+        const avatarHtml = u.avatarType === 'girl'
+          ? `<div class="w-10 h-10 rounded-full bg-[#3a2c4a] border border-[#6b4c8c] flex items-center justify-center text-lg shrink-0">👩🏻</div>`
+          : `<div class="w-10 h-10 rounded-full bg-[#5865F2] flex items-center justify-center text-white shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+              </svg>
+            </div>`;
+
+        const pills = u.perms.map((p) => `<span class="px-1.5 py-0.5 rounded-md bg-[#26263d] text-[#d1d5db] text-[9.5px] font-semibold">${p}</span>`).join('');
+
+        return `
+          <div class="panel-card rounded-2xl p-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              ${avatarHtml}
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="text-xs font-extrabold text-white truncate">${u.name}</div>
+                <div class="flex flex-wrap gap-1">${pills}</div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="removeSharedUser('${u.id}')"
+              title="Xoá quyền truy cập"
+              class="w-8 h-8 rounded-xl bg-[#991b1b]/60 hover:bg-[#dc2626] border border-[#ef4444]/40 text-red-200 hover:text-white flex items-center justify-center text-xs shrink-0 transition cursor-pointer"
+            >
+              🗑️
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSettingsTab() {
+      const srv = getActiveServer();
+      if (!srv) return;
+
+      document.getElementById('settingsCurrentServerName').value = srv.name;
+      document.getElementById('settingsNewServerName').value = srv.name;
+
+      const rtSelect = document.getElementById('settingsRuntimeSelect');
+      rtSelect.value = srv.runtime;
+
+      const info = RUNTIME_VERSIONS[srv.runtime] || RUNTIME_VERSIONS['Node.js'];
+      const verSelect = document.getElementById('settingsVersionSelect');
+      verSelect.innerHTML = info.versions
+        .map((v) => `<option value="${v}" ${v === srv.version ? 'selected' : ''}>${v}</option>`)
+        .join('');
+
+      document.getElementById('settingsStartupFileInput').value = srv.startupFile || info.defaultStartup;
+      document.getElementById('settingsVersionUpdatedNote').textContent = srv.versionUpdatedNote || 'Phiên bản hiện tại được cập nhật cách đây 2 ngày';
+    }
+
+    function renderTransactions(tbodyId) {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      tbody.innerHTML = appState.transactions.map((tx) => {
+        const iconBg = tx.positive ? 'bg-[#f59e0b]/15 text-[#f59e0b]' : 'bg-[#8b5cf6]/20 text-[#a78bfa]';
+        const iconChar = tx.positive ? '🪙' : '🛒';
+        const detailColor = tx.positive ? 'text-[#34d399] font-bold' : 'text-white font-semibold';
+        return `
+          <tr class="hover:bg-[#16162b]">
+            <td class="py-2 pr-1">
+              <div class="flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-md ${iconBg} flex items-center justify-center text-[10px] shrink-0">${iconChar}</span>
+                <span class="text-[#e0e7ff] font-medium truncate max-w-[78px]">${tx.type}</span>
+              </div>
+            </td>
+            <td class="py-2 pr-1 ${detailColor} truncate max-w-[92px]">${tx.detail}</td>
+            <td class="py-2 pr-1 text-[10px] text-[#8e8eb2] whitespace-nowrap">${tx.time}</td>
+            <td class="py-2 text-right">
+              <span class="inline-block px-2 py-0.5 rounded-md bg-[#10b981] text-[#032116] text-[9.5px] font-extrabold">
+                Thành công
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* =================================================================
+       REAL-TIME TICKING LOOP (SERVER TIMERS + 30S COIN COUNTDOWN)
+       ================================================================= */
+    setInterval(() => {
+      appState.servers.forEach((srv) => {
+        if (srv.remainingSeconds > 0) {
+          srv.remainingSeconds -= 1;
+        }
+        const cardTimeEl = document.getElementById(`srv_time_${srv.id}`);
+        if (cardTimeEl) {
+          cardTimeEl.textContent = formatServerRemainingTime(srv.remainingSeconds);
+        }
+      });
+
+      if (appState.dailyEarned >= appState.dailyLimit || appState.coinTaskState === 'capped') {
+        appState.coinTaskState = 'capped';
+        if (appState.dailyResetSeconds > 0) {
+          appState.dailyResetSeconds -= 1;
+        } else {
+          appState.dailyEarned = 0;
+          appState.coinTaskState = 'idle';
+          appState.cooldownSeconds = 30;
+          renderAll();
+        }
+      } else if (appState.coinTaskState === 'counting') {
+        if (appState.cooldownSeconds > 1) {
+          appState.cooldownSeconds -= 1;
+        } else {
+          appState.cooldownSeconds = 0;
+          appState.coinTaskState = 'ready';
+          renderAll();
+          showToast('Đã hết 30s! Bấm "Nhận +1 xu ngay →" để cộng xu.', 'success');
+          return;
+        }
+      }
+
+      updateDailyCoinTimerUI();
+    }, 1000);
+
+    let toastTimeout = null;
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const msg = document.getElementById('toastMsg');
+      const dot = document.getElementById('toastDot');
+
+      msg.textContent = message;
+      dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (
+        type === 'success' ? 'bg-[#10b981]' : type === 'error' ? 'bg-[#ef4444]' : 'bg-[#8b5cf6]'
+      );
+
+      box.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    window.onload = function () {
+      navigateTo('servers');
+    };
+  </script>
+</body>
+</html>
